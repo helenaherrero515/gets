@@ -1,0 +1,73 @@
+# Build and release
+
+## Toolchain
+
+| Tool | Version |
+| --- | --- |
+| JDK | 17 or newer (Android Studio's bundled JBR works) |
+| Gradle | see `gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle Plugin, Kotlin, libraries | see `gradle/libs.versions.toml` |
+| compileSdk / targetSdk | 35 |
+| minSdk | 26 (Android 8.0) |
+
+Bump versions only in `libs.versions.toml`. Keep Kotlin, KSP and the Compose
+compiler plugin on matching versions.
+
+## Common commands
+
+```sh
+./gradlew assembleDebug            # debug APK → app/build/outputs/apk/debug/
+./gradlew test                     # JVM unit tests
+./gradlew connectedAndroidTest     # device tests (emulator/device attached)
+./gradlew lint                     # Android lint
+./gradlew assembleRelease          # signed release APK (needs keystore, below)
+```
+
+## Signing
+
+The release build reads signing details from `keystore.properties` at the repo
+root, which is git-ignored. If the file is absent, `assembleRelease` produces an
+unsigned APK.
+
+1. Create a key once:
+
+   ```sh
+   keytool -genkeypair -v -keystore imposter-release.jks -alias imposter \
+     -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Create `keystore.properties`:
+
+   ```properties
+   storeFile=../imposter-release.jks
+   storePassword=...
+   keyAlias=imposter
+   keyPassword=...
+   ```
+
+3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`.
+   Rename to `Imposter.apk` for distribution.
+
+**Back up the keystore and passwords** somewhere outside this repo (e.g. a
+password manager plus an offline copy). Android will refuse to install an
+update signed with a different key; losing it means users must uninstall
+(and lose local scores/words) to upgrade.
+
+Never commit `*.jks`, `*.keystore` or `keystore.properties` — `.gitignore`
+blocks them.
+
+## Installing the APK
+
+1. Copy `Imposter.apk` to the phone.
+2. Open it; allow "Install unknown apps" for the file manager when prompted.
+3. Launch once with airplane mode on to confirm offline operation.
+
+Or with a cable: `adb install -r Imposter.apk`.
+
+## Release checklist
+
+- [ ] All unit and device tests pass
+- [ ] [Offline/device checklist](testing.md#device-and-offline-checklist-manual-before-each-release) done
+- [ ] `versionCode` incremented, `versionName` updated in `app/build.gradle.kts`
+- [ ] Release APK signed with the backed-up key
+- [ ] APK installed on a real device and a full game played

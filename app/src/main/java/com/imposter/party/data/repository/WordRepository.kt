@@ -30,17 +30,17 @@ class WordRepository(private val dao: WordDao) {
     suspend fun saveCustomPair(
         id: String?,
         mainWord: String,
-        imposterWord: String,
+        clueWord: String,
         categoryId: String,
         difficulty: Difficulty,
     ): WordPairError? {
         val main = mainWord.trim()
-        val imposter = imposterWord.trim()
-        if (main.isEmpty() || imposter.isEmpty()) return WordPairError.MissingWord
-        if (main.equals(imposter, ignoreCase = true)) return WordPairError.SameWords
+        val clue = clueWord.trim()
+        if (main.isEmpty() || clue.isEmpty()) return WordPairError.MissingWord
+        if (main.equals(clue, ignoreCase = true)) return WordPairError.SameWords
         val pairId = id ?: "custom-${UUID.randomUUID()}"
-        if (dao.countDuplicates(categoryId, main, imposter, excludeId = pairId) > 0) return WordPairError.Duplicate
-        val pair = WordPair(pairId, main, imposter, categoryId, difficulty, isCustom = true)
+        if (dao.countDuplicates(categoryId, main, clue, excludeId = pairId) > 0) return WordPairError.Duplicate
+        val pair = WordPair(pairId, main, clue, categoryId, difficulty, isCustom = true)
         dao.upsertPairs(listOf(pair.toEntity()))
         return null
     }

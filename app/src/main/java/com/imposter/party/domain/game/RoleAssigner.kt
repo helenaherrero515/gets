@@ -19,7 +19,7 @@ object RoleAssigner {
         val imposterIds = players.shuffled(random).take(imposterCount).map { it.id }.toSet()
         return players.associate { player ->
             val role = if (player.id in imposterIds) Role.IMPOSTER else Role.CIVILIAN
-            val word = if (role == Role.IMPOSTER) pair.imposterWord else pair.mainWord
+            val word = if (role == Role.IMPOSTER) pair.clueWord else pair.mainWord
             player.id to PlayerAssignment(player.id, role, word)
         }
     }

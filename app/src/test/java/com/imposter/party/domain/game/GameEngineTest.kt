@@ -43,10 +43,19 @@ class GameEngineTest {
             assertEquals(n, s.assignments.size)
             assertEquals(max, s.idsWith(Role.IMPOSTER).size)
             s.assignments.values.forEach {
-                val expected = if (it.role == Role.IMPOSTER) "Orange" else "Apple"
+                val expected = if (it.role == Role.IMPOSTER) "Orchard" else "Apple"
                 assertEquals(expected, it.assignedWord)
             }
         }
+    }
+
+    @Test fun `every imposter gets the same clue and only the role, not the other imposters`() {
+        val s = newGame(20, GameSettings(imposterCount = 9), seed = 3)
+        val imposters = s.assignments.values.filter { it.role == Role.IMPOSTER }
+        assertEquals(9, imposters.size)
+        assertEquals(setOf("Orchard"), imposters.map { it.assignedWord }.toSet())
+        // An assignment holds only its own player's role and word.
+        imposters.forEach { assertEquals(Role.IMPOSTER, it.role) }
     }
 
     @Test fun `card is hidden before the next player and only visible while revealed`() {
@@ -138,6 +147,6 @@ class GameEngineTest {
     @Test fun `toString does not leak words`() {
         val text = newGame().toString()
         assertFalse(text.contains("Apple"))
-        assertFalse(text.contains("Orange"))
+        assertFalse(text.contains("Orchard"))
     }
 }

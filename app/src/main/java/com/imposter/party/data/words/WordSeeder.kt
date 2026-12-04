@@ -22,7 +22,7 @@ data class BundledCategory(val id: String, val name: String)
 data class BundledPair(
     val id: String,
     val mainWord: String,
-    val imposterWord: String,
+    val clueWord: String,
     val categoryId: String,
     val difficulty: Difficulty,
     val tags: List<String> = emptyList(),
@@ -49,7 +49,7 @@ class WordSeeder(
             dao.upsertCategories(bundled.categories.map { CategoryEntity(it.id, it.name, isCustom = false) })
             dao.upsertPairs(
                 bundled.pairs.map {
-                    WordPairEntity(it.id, it.mainWord, it.imposterWord, it.categoryId, it.difficulty, it.tags, isCustom = false)
+                    WordPairEntity(it.id, it.mainWord, it.clueWord, it.categoryId, it.difficulty, it.tags, isCustom = false)
                 },
             )
             dao.deleteEmptyBuiltInCategories()

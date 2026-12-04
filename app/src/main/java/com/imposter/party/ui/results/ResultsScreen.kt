@@ -38,7 +38,7 @@ fun ResultsScreen(game: GameViewModel, onPlayAgain: () -> Unit, onHome: () -> Un
             val result = phase.result
             PlaceholderScreen(
                 title = "${result.winner.name.lowercase().replaceFirstChar { it.uppercase() }} win!",
-                phase = "Civilians: ${s.wordPair.mainWord} · Imposters: ${s.wordPair.imposterWord}",
+                phase = "Civilians: ${s.wordPair.mainWord} · Imposters: ${s.wordPair.clueWord}",
                 description = "",
             ) {
                 s.players.forEach { p ->

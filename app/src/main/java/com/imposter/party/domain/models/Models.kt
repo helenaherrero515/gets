@@ -21,7 +21,7 @@ data class Category(val id: String, val name: String, val isCustom: Boolean)
 data class WordPair(
     val id: String,
     val mainWord: String,
-    val imposterWord: String,
+    val clueWord: String,
     val categoryId: String,
     val difficulty: Difficulty,
     val tags: List<String> = emptyList(),

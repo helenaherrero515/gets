@@ -28,7 +28,7 @@ data class CategoryEntity(
 data class WordPairEntity(
     @PrimaryKey val id: String,
     val mainWord: String,
-    val imposterWord: String,
+    val clueWord: String,
     val categoryId: String,
     val difficulty: Difficulty,
     val tags: List<String>,
@@ -53,7 +53,7 @@ data class GameHistoryEntity(
     val winner: String,
     val wordPairId: String,
     val mainWord: String,
-    val imposterWord: String,
+    val clueWord: String,
     val playerCount: Int,
     val imposterCount: Int,
     /** JSON of the finished GameSession, for the history detail view. */

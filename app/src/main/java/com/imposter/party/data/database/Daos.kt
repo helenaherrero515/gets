@@ -20,9 +20,9 @@ interface WordDao {
 
     @Query(
         "SELECT COUNT(*) FROM word_pairs WHERE categoryId = :categoryId AND id != :excludeId " +
-            "AND lower(mainWord) = lower(:mainWord) AND lower(imposterWord) = lower(:imposterWord)",
+            "AND lower(mainWord) = lower(:mainWord) AND lower(clueWord) = lower(:clueWord)",
     )
-    suspend fun countDuplicates(categoryId: String, mainWord: String, imposterWord: String, excludeId: String): Int
+    suspend fun countDuplicates(categoryId: String, mainWord: String, clueWord: String, excludeId: String): Int
 
     @Upsert suspend fun upsertCategories(categories: List<CategoryEntity>)
     @Upsert suspend fun upsertPairs(pairs: List<WordPairEntity>)

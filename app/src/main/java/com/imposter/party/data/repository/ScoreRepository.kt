@@ -30,7 +30,7 @@ class ScoreRepository(private val db: ImposterDatabase) {
                     winner = result.winner.name,
                     wordPairId = session.wordPair.id,
                     mainWord = session.wordPair.mainWord,
-                    imposterWord = session.wordPair.imposterWord,
+                    clueWord = session.wordPair.clueWord,
                     playerCount = session.players.size,
                     imposterCount = session.settings.imposterCount,
                     sessionJson = SessionJson.encodeToString(GameSession.serializer(), session),

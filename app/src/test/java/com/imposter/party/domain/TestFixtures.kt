@@ -9,7 +9,7 @@ fun players(count: Int): List<Player> = (1..count).map { Player(id = "p$it", nam
 val applePair = WordPair(
     id = "food-001",
     mainWord = "Apple",
-    imposterWord = "Orange",
+    clueWord = "Orchard",
     categoryId = "food",
     difficulty = Difficulty.NORMAL,
 )

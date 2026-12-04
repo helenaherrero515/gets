@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0A14}
+a{color:#A78BFA}a:hover{color:#C4B5FD}
+button{font-family:inherit;cursor:pointer}
+input::placeholder{color:#8C85AD}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0A14; font-family: Nunito, system-ui, sans-serif; color: #F4F1FF; box-sizing: border-box">
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 50%; background: #191530; display: flex; align-items: center; justify-content: center; color: #F4F1FF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<h1 style="margin: 0; font-size: 28px; font-weight: 900; flex: 1">Game setup</h1>
+<dc-import name="Sus" size="44" mood="sus" hint-size="44px,44px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 19px; font-weight: 900">Players</h2>
+<span style="font-size: 14px; font-weight: 800; color: #A49DC4">5 of 20</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 5px; border-radius: 999px; background: #191530"><span style="width: 32px; height: 32px; border-radius: 50%; background: #8B5CF6; color: #1B1433; font-weight: 900; display: flex; align-items: center; justify-content: center">M</span><span style="font-size: 16px; font-weight: 800">Maria</span><button aria-label="Remove Maria" style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #8C85AD; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 5px; border-radius: 999px; background: #191530"><span style="width: 32px; height: 32px; border-radius: 50%; background: #34D399; color: #1B1433; font-weight: 900; display: flex; align-items: center; justify-content: center">J</span><span style="font-size: 16px; font-weight: 800">Jun</span><button aria-label="Remove Jun" style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #8C85AD; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 5px; border-radius: 999px; background: #191530"><span style="width: 32px; height: 32px; border-radius: 50%; background: #FBBF24; color: #1B1433; font-weight: 900; display: flex; align-items: center; justify-content: center">B</span><span style="font-size: 16px; font-weight: 800">Bea</span><button aria-label="Remove Bea" style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #8C85AD; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 5px; border-radius: 999px; background: #191530"><span style="width: 32px; height: 32px; border-radius: 50%; background: #F472B6; color: #1B1433; font-weight: 900; display: flex; align-items: center; justify-content: center">P</span><span style="font-size: 16px; font-weight: 800">Paolo</span><button aria-label="Remove Paolo" style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #8C85AD; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 5px; border-radius: 999px; background: #191530"><span style="width: 32px; height: 32px; border-radius: 50%; background: #60A5FA; color: #1B1433; font-weight: 900; display: flex; align-items: center; justify-content: center">K</span><span style="font-size: 16px; font-weight: 800">Kim</span><button aria-label="Remove Kim" style="width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #8C85AD; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+</div>
+<div style="display: flex; gap: 8px">
+<label for="new-player" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">New player name</label>
+<input id="new-player" placeholder="Add a player name" style="flex: 1; height: 52px; border-radius: 26px; border: 2px solid #2E2752; background: #120F22; color: #F4F1FF; padding: 0 20px; font-family: inherit; font-size: 16px; font-weight: 700; outline: none; box-sizing: border-box">
+<button aria-label="Add player" style="width: 52px; height: 52px; border-radius: 50%; border: 0; background: #262046; color: #F4F1FF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; background: #191530; border-radius: 24px; padding: 16px 16px 16px 20px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 900">Imposters</h2>
+<p style="margin: 0; font-size: 14px; font-weight: 700; color: #A49DC4">{{imposters}} vs {{civilians}} civilians · max 2</p>
+</div>
+<button onClick="{{dec}}" aria-label="Fewer imposters" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #262046; color: #F4F1FF; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center">−</button>
+<span style="min-width: 28px; text-align: center; font-size: 32px; font-weight: 900">{{imposters}}</span>
+<button onClick="{{inc}}" aria-label="More imposters" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #7C4DFF; color: #FFFFFF; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center">+</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 900">Category</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+<button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 900">Difficulty</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: #16122B">
+<sc-for list="{{diffs}}" as="d" hint-placeholder-count="3">
+<button onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="{{d.style}}">{{d.label}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; bottom: 24px">
+<a href="Pass.dc.html" style="height: 62px; border-radius: 31px; background: #7C4DFF; color: #FFFFFF; font-size: 21px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; box-shadow: inset 0 -5px 0 rgba(0,0,0,0.22), 0 10px 28px rgba(124,77,255,0.35)">Deal the cards<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { imp: 1, cat: 'Random', diff: 'Normal' };
+}
+renderVals() {
+const players = 5;
+const max = 2;
+const chip = (on) => 'height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 800; border: 2px solid ' + (on ? '#7C4DFF' : '#2E2752') + '; background: ' + (on ? '#7C4DFF' : '#191530') + '; color: ' + (on ? '#FFFFFF' : '#E4DEFF');
+const seg = (on) => 'height: 44px; border: 0; border-radius: 22px; font-size: 16px; font-weight: 900; background: ' + (on ? '#F4F1FF' : 'transparent') + '; color: ' + (on ? '#1B1433' : '#A49DC4');
+const cats = ['Random', 'Food', 'Animals', 'Places', 'Filipino Culture', 'Technology', 'Sports', 'My words'];
+const diffs = ['Easy', 'Normal', 'Hard'];
+return {
+imposters: this.state.imp,
+civilians: players - this.state.imp,
+dec: () => this.setState({ imp: Math.max(1, this.state.imp - 1) }),
+inc: () => this.setState({ imp: Math.min(max, this.state.imp + 1) }),
+cats: cats.map((label) => ({ label, on: label === this.state.cat, style: chip(label === this.state.cat), pick: () => this.setState({ cat: label }) })),
+diffs: diffs.map((label) => ({ label, on: label === this.state.diff, style: seg(label === this.state.diff), pick: () => this.setState({ diff: label }) }))
+};
+}
+}
+</script>
+</body>
+</html>

@@ -633,7 +633,7 @@ docs (`game-rules.md`, `design-system.md`, `offline-and-privacy.md`,
 change.
 
 Build the Imposter Android app described in this plan. Use the screen designs
-as the visual reference (to be added under `docs/design/`). Follow the plan's
+as the visual reference ([docs/design/](design/README.md)). Follow the plan's
 stack: Kotlin, Jetpack Compose, MVVM, Navigation Compose, Room, DataStore. The
 app must work fully offline with no `INTERNET` permission.
 

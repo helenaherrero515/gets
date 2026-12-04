@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Private vote</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0A14}
+a{color:#A78BFA}a:hover{color:#C4B5FD}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0A14; font-family: Nunito, system-ui, sans-serif; color: #F4F1FF; box-sizing: border-box; padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="padding: 8px 14px; border-radius: 999px; background: #191530; font-size: 14px; font-weight: 900; color: #C9C2E8">Round 1 · Vote</span>
+<span style="font-size: 14px; font-weight: 800; color: #A49DC4">2 of 5 voted</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px">
+<dc-import name="Sus" size="76" mood="shock" hint-size="76px,76px"></dc-import>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<p style="margin: 0; font-size: 18px; font-weight: 800; color: #C9C2E8">Your turn, Jun</p>
+<h1 style="margin: 0; font-size: 30px; font-weight: 900; line-height: 1.1">Who's the imposter?</h1>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<button style="display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 18px 0 12px; border-radius: 22px; border: 2px solid #2E2752; background: #191530; color: #F4F1FF; text-align: left">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #8B5CF6; color: #1B1433; font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center">M</span>
+<span style="flex: 1; font-size: 19px; font-weight: 900">Maria</span>
+<span style="width: 26px; height: 26px; border-radius: 50%; border: 3px solid #4A4170; box-sizing: border-box"></span>
+</button>
+<button aria-pressed="true" style="display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 18px 0 12px; border-radius: 22px; border: 2px solid #A78BFA; background: #2A2156; color: #F4F1FF; text-align: left; box-shadow: 0 0 0 4px rgba(167,139,250,0.18)">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FBBF24; color: #1B1433; font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center">B</span>
+<span style="flex: 1; font-size: 19px; font-weight: 900">Bea</span>
+<span style="width: 26px; height: 26px; border-radius: 50%; background: #A78BFA; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B1433" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 18px 0 12px; border-radius: 22px; border: 2px solid #2E2752; background: #191530; color: #F4F1FF; text-align: left">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #F472B6; color: #1B1433; font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center">P</span>
+<span style="flex: 1; font-size: 19px; font-weight: 900">Paolo</span>
+<span style="width: 26px; height: 26px; border-radius: 50%; border: 3px solid #4A4170; box-sizing: border-box"></span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 18px 0 12px; border-radius: 22px; border: 2px solid #2E2752; background: #191530; color: #F4F1FF; text-align: left">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #60A5FA; color: #1B1433; font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center">K</span>
+<span style="flex: 1; font-size: 19px; font-weight: 900">Kim</span>
+<span style="width: 26px; height: 26px; border-radius: 50%; border: 3px solid #4A4170; box-sizing: border-box"></span>
+</button>
+<div style="display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 18px 0 12px; border-radius: 22px; border: 2px dashed #2E2752; color: #8C85AD">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #262046; color: #8C85AD; font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center">J</span>
+<span style="flex: 1; font-size: 17px; font-weight: 800">Jun · that's you</span>
+</div>
+</div>
+
+<a href="Results.dc.html" style="margin-top: auto; width: 100%; height: 62px; border-radius: 31px; background: #7C4DFF; color: #FFFFFF; font-size: 21px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; box-shadow: inset 0 -5px 0 rgba(0,0,0,0.22)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V7a3 3 0 0 1 6 0v4"></path><rect x="5" y="11" width="14" height="10" rx="2.5"></rect></svg>
+Lock in vote for Bea</a>
+<p style="margin: -8px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: #A49DC4">Votes stay hidden until everyone's done.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -28,6 +28,7 @@ for what remains.
 | --- | --- |
 | [Implementation plan](docs/implementation-plan.md) | The v1.0 product and delivery plan; §19 Revision 1 overrides earlier sections |
 | [Design system](docs/design-system.md) | Colours, Nunito type, shapes, avatars, bottom nav, the Sus mascot |
+| [Screen designs](docs/design/README.md) | Mockups per screen, the `Sus.svg` source, and where mockups differ from the rules |
 | [Architecture](docs/architecture.md) | Layers, packages, data flow, state machine, dependency rules |
 | [Game rules](docs/game-rules.md) | Exact rules the engine implements, including every decision the plan left open |
 | [Offline & privacy](docs/offline-and-privacy.md) | Offline guarantees and shared-device secrecy rules, with how each is enforced |

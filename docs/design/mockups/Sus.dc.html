@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sus mascot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{px}}; height: {{px}}; display: block; line-height: 0">
+<svg viewBox="0 0 120 120" width="100%" height="100%" role="img" aria-label="Sus, the Imposter mascot">
+<ellipse cx="60" cy="113" rx="32" ry="4.5" fill="#000000" opacity="0.35"></ellipse>
+<path d="M60 16 C88 16 102 38 102 64 L102 98 Q102 107 94 104 Q88 101 84 105 Q78 111 72 105 Q66 100 60 105 Q54 111 48 105 Q42 100 36 105 Q30 111 26 104 Q18 107 18 98 L18 64 C18 38 32 16 60 16 Z" fill="{{body}}"></path>
+<path d="M102 64 L102 98 Q102 107 94 104 Q88 101 84 105 Q78 111 72 105 Q80 96 86 80 Q92 60 86 30 Q102 42 102 64 Z" fill="#000000" opacity="0.16"></path>
+<ellipse cx="38" cy="38" rx="9" ry="5" fill="#FFFFFF" opacity="0.35" transform="rotate(-35 38 38)"></ellipse>
+<g transform="rotate(-9 60 20)">
+<path d="M38 22 Q39 3 60 5 Q81 3 82 22 Z" fill="#1B1433"></path>
+<rect x="38.5" y="15" width="43" height="6" fill="#FBBF24"></rect>
+<ellipse cx="60" cy="22.5" rx="35" ry="6" fill="#1B1433"></ellipse>
+</g>
+<path d="M98 50 L112 43 L109 52 L113 60 L98 58 Z" fill="#1B1433"></path>
+<rect x="19" y="44" width="82" height="25" rx="12.5" fill="#1B1433"></rect>
+<ellipse cx="32" cy="80" rx="6" ry="3.5" fill="#F472B6" opacity="0.6"></ellipse>
+<ellipse cx="88" cy="80" rx="6" ry="3.5" fill="#F472B6" opacity="0.6"></ellipse>
+<g opacity="{{susO}}">
+<ellipse cx="44" cy="57" rx="9" ry="8" fill="#FFFFFF"></ellipse>
+<ellipse cx="76" cy="57" rx="9" ry="8" fill="#FFFFFF"></ellipse>
+<circle cx="49" cy="59" r="4.2" fill="#1B1433"></circle>
+<circle cx="81" cy="59" r="4.2" fill="#1B1433"></circle>
+<rect x="34" y="47" width="21" height="6" fill="#1B1433"></rect>
+<rect x="66" y="47" width="21" height="6" fill="#1B1433"></rect>
+<path d="M49 85 Q61 91 72 80" fill="none" stroke="#1B1433" stroke-width="4" stroke-linecap="round"></path>
+</g>
+<g opacity="{{happyO}}">
+<path d="M37 60 Q44 50 51 60" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"></path>
+<path d="M69 60 Q76 50 83 60" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"></path>
+<path d="M47 80 Q60 96 73 80 Z" fill="#1B1433" stroke="#1B1433" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M54 88 Q60 84 66 88 Q60 92 54 88 Z" fill="#F472B6"></path>
+</g>
+<g opacity="{{shockO}}">
+<circle cx="44" cy="56" r="10" fill="#FFFFFF"></circle>
+<circle cx="76" cy="56" r="10" fill="#FFFFFF"></circle>
+<circle cx="44" cy="56" r="3.6" fill="#1B1433"></circle>
+<circle cx="76" cy="56" r="3.6" fill="#1B1433"></circle>
+<ellipse cx="60" cy="87" rx="6" ry="8" fill="#1B1433"></ellipse>
+</g>
+<g opacity="{{winkO}}">
+<path d="M37 58 Q44 52 51 58" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"></path>
+<ellipse cx="76" cy="57" rx="9" ry="8" fill="#FFFFFF"></ellipse>
+<circle cx="78" cy="57" r="4.2" fill="#1B1433"></circle>
+<path d="M48 82 Q60 92 72 82" fill="none" stroke="#1B1433" stroke-width="4" stroke-linecap="round"></path>
+</g>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":160,"min":24,"max":400},"mood":{"editor":"enum","default":"sus","options":["sus","happy","shock","wink"]},"color":{"editor":"color","default":"#8B5CF6","options":["#8B5CF6","#34D399","#F472B6","#60A5FA"]},"$preview":{"width":160,"height":160}}'>
+class Component extends DCLogic {
+renderVals() {
+const size = Number(this.props.size ?? 160);
+const mood = this.props.mood ?? 'sus';
+return {
+px: size + 'px',
+body: this.props.color ?? '#8B5CF6',
+susO: mood === 'sus' ? 1 : 0,
+happyO: mood === 'happy' ? 1 : 0,
+shockO: mood === 'shock' ? 1 : 0,
+winkO: mood === 'wink' ? 1 : 0
+};
+}
+}
+</script>
+</body>
+</html>

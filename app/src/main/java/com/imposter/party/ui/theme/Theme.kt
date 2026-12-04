@@ -10,27 +10,36 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 
 private val ImposterColors = darkColorScheme(
-    primary = Purple,
+    primary = Primary,
     onPrimary = TextPrimary,
-    primaryContainer = PurpleContainer,
+    primaryContainer = Selected,
     onPrimaryContainer = TextPrimary,
-    secondary = Violet,
-    onSecondary = Night,
-    tertiary = Emerald,
-    background = Night,
+    secondary = Accent,
+    onSecondary = OnAvatar,
+    tertiary = Success,
+    background = Background,
     onBackground = TextPrimary,
-    surface = NightSurface,
+    surface = Card,
     onSurface = TextPrimary,
-    surfaceVariant = NightSurfaceHigh,
+    surfaceVariant = SurfaceRaised,
     onSurfaceVariant = TextSecondary,
-    outline = Outline,
+    // Every Material container maps to a design token, so no default greys leak into dialogs/cards.
+    surfaceContainerLowest = Track,
+    surfaceContainerLow = Card,
+    surfaceContainer = Card,
+    surfaceContainerHigh = Card,
+    surfaceContainerHighest = SurfaceRaised,
+    surfaceBright = SurfaceRaised,
+    surfaceDim = Background,
+    outline = Border,
+    outlineVariant = Dashed,
     error = Danger,
 )
 
 private val ImposterShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
+    small = RoundedCornerShape(20.dp),
+    medium = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(36.dp),
 )
 
 /** True when the user enabled "Reduce motion" in settings; animations should be skipped or shortened. */

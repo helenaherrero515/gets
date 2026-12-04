@@ -41,7 +41,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            // `-Pimposter.allowScreenshots=true` lets a DEBUG build skip FLAG_SECURE for UI review
+            // screenshots. Release builds always keep it.
+            val allow = providers.gradleProperty("imposter.allowScreenshots").orNull == "true"
+            buildConfigField("boolean", "ALLOW_SCREENSHOTS", allow.toString())
+        }
         release {
+            buildConfigField("boolean", "ALLOW_SCREENSHOTS", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -55,6 +62,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

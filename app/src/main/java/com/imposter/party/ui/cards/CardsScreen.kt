@@ -1,54 +1,118 @@
 package com.imposter.party.ui.cards
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imposter.party.domain.game.GameEngine
+import com.imposter.party.domain.game.GamePhase
+import com.imposter.party.domain.models.Role
+import com.imposter.party.ui.components.HiddenCard
+import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.components.InfoNote
 import com.imposter.party.ui.components.PrimaryButton
-import com.imposter.party.ui.components.PrivacyCard
+import com.imposter.party.ui.components.ProgressSegments
+import com.imposter.party.ui.components.SecretCard
 import com.imposter.party.ui.game.GameViewModel
+import com.imposter.party.ui.theme.Accent
+import com.imposter.party.ui.theme.TextMuted
+import com.imposter.party.ui.theme.TextSecondary
+import com.imposter.party.ui.theme.Warning
 
-/** Private card distribution. Privacy rules: docs/offline-and-privacy.md. */
+/**
+ * Pass the Phone → Secret Card (issue #5). Mockups: Pass.dc.html, Reveal.dc.html, ImposterReveal.dc.html.
+ * Privacy rules: docs/offline-and-privacy.md#shared-device-secrecy.
+ */
 @Composable
 fun CardsScreen(game: GameViewModel) {
     val session by game.session.collectAsStateWithLifecycle()
     val s = session ?: return
-    val holder = GameEngine.currentCardHolder(s) ?: return
+    val phase = s.phase as? GamePhase.CardDistribution ?: return
+    val holder = s.players[phase.currentIndex]
     val revealed = GameEngine.revealedAssignment(s)
+    val next = s.players.getOrNull(phase.currentIndex + 1)
+    val haptics = LocalHapticFeedback.current
 
-    // Leaving the app (home button, lock screen, app switcher) re-hides the word.
+    // Home button, app switcher, screen lock or a call: the word is hidden again (same player's turn).
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { game.hideCurrentCard() }
 
+    // Identical haptic for every reveal, whatever the role.
+    val reveal = {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        game.revealCard()
+    }
+
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+        Modifier.weight(1f).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Text(holder.name, style = MaterialTheme.typography.headlineMedium)
-        Text(
-            if (revealed == null) "Pass the phone to ${holder.name}. Make sure no one else can see the screen."
-            else "Memorise your word, then tap Hide.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        PrivacyCard(
-            word = revealed?.assignedWord,
-            modifier = Modifier.weight(1f, fill = false).clickable(enabled = revealed == null) { game.revealCard() },
-        )
-        if (revealed != null) PrimaryButton("Hide & pass the phone", game::hideCard)
-        else PrimaryButton("Reveal my word", game::revealCard)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "CARD ${phase.currentIndex + 1} OF ${s.players.size}",
+                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = MaterialTheme.typography.labelMedium.letterSpacing * 0.5f),
+                color = TextMuted,
+            )
+            ProgressSegments(total = s.players.size, current = phase.currentIndex)
+        }
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                if (revealed == null) "Pass the phone to" else "Keep it secret,",
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
+                color = TextSecondary,
+            )
+            Text(holder.name, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, maxLines = 2)
+        }
+
+        if (revealed == null) {
+            HiddenCard(onReveal = reveal)
+            InfoNote(
+                ImposterIcons.EyeOff,
+                Warning,
+                "Only ${holder.name} looks. Everyone else, eyes off the screen. The card hides itself if the app closes.",
+            )
+        } else {
+            SecretCard(role = revealed.role, word = revealed.assignedWord)
+            // Same box, same height for both roles; only the sentence differs.
+            InfoNote(
+                ImposterIcons.Info,
+                Accent,
+                if (revealed.role == Role.IMPOSTER) "If you're caught, you get one guess at the word to steal the win."
+                else "The imposter only has a clue. Find who doesn't know the word.",
+                minLines = 2,
+            )
+        }
+
+    }
+        Spacer(Modifier.height(16.dp))
+        if (revealed == null) {
+            PrimaryButton("I'm ${holder.name}, show me", onClick = reveal)
+        } else {
+            PrimaryButton(
+                if (next != null) "Hide & pass to ${next.name}" else "Hide & start the round",
+                onClick = game::hideCard,
+                leadingIcon = ImposterIcons.EyeOff,
+            )
+        }
     }
 }

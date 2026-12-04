@@ -38,12 +38,25 @@ maximum is `(n − 1) / 2` (integer division): 3–4 players → 1, 5–6 → 2,
 1. Shuffle players with the session's `Random`.
 2. The first `imposterCount` shuffled players are imposters; the rest are
    civilians.
-3. Civilians receive `mainWord`; imposters receive `imposterWord`.
+3. Civilians receive `mainWord`; imposters receive `clueWord`.
 4. Every player gets exactly one assignment.
+5. All imposters get the same clue word and are not told who the other
+   imposters are.
 
-**Decision — role knowledge.** Cards show only the word, never the role.
-Imposters do not know they are imposters (classic Undercover rules). This also
-guarantees civilian and imposter cards are visually identical.
+**Role knowledge (Revision 1, [ADR 0005](adr/0005-imposter-knows-role-and-gets-clue-word.md)).**
+Imposters are told they are the imposter. They get a clue word that hints at
+the main word without giving it away (Apple → Orchard, Adobo → Vinegar,
+Jeepney → Route), never a second "decoy" word.
+
+## Secret cards
+
+Both roles use the same `SecretCard` composable: same size, colours, mascot,
+animation and haptics. Only the text changes.
+
+| Role | Card text |
+| --- | --- |
+| Civilian | "YOUR WORD" · *main word* · "Give a clue about it without saying the word." |
+| Imposter | "YOU ARE THE" · "Imposter" · "YOUR CLUE" · *clue word* · "Blend in and work out the word from everyone's clues." |
 
 ## Card distribution
 
@@ -68,11 +81,12 @@ timer is advisory; the host moves to voting whenever ready.
 
 ## Final imposter guess
 
-If enabled, when an imposter is eliminated they get one guess at the
-civilians' word before the game continues.
+On by default. When an imposter is voted out they get one guess at the main
+word before the game continues.
 
 - Comparison ignores case and leading/trailing whitespace.
-- **Decision — correct guess:** the imposter team wins immediately.
+- Correct guess: the imposter team wins immediately and the guesser earns the
+  +2 bonus.
 - Wrong guess: play continues and the win check below applies.
 
 ## Win conditions

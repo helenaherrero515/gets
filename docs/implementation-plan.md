@@ -621,3 +621,87 @@ architectural requirement from the beginning, not as an optional feature
 to add later. The final goal is a complete, polished, locally stored,
 installable APK that works without accounts, servers, or an internet
 connection.
+
+------------------------------------------------------------------------
+
+## 19. Revision 1 (2026-12-05)
+
+This revision **overrides the sections above where they conflict**. The other
+docs (`game-rules.md`, `design-system.md`, `offline-and-privacy.md`,
+`architecture.md`) have been updated to match; see
+[ADR 0005](adr/0005-imposter-knows-role-and-gets-clue-word.md) for the rule
+change.
+
+Build the Imposter Android app described in this plan. Use the screen designs
+as the visual reference (to be added under `docs/design/`). Follow the plan's
+stack: Kotlin, Jetpack Compose, MVVM, Navigation Compose, Room, DataStore. The
+app must work fully offline with no `INTERNET` permission.
+
+### 19.1 Rule change
+
+-   The imposter is told they are the imposter. They do not get a second
+    word.
+-   Rename `WordPair.imposterWord` to `clueWord`. A clue word hints at the
+    main word without giving it away (Apple → Orchard, Adobo → Vinegar,
+    Jeepney → Route).
+-   Civilian card: "YOUR WORD" + main word + "Give a clue about it without
+    saying the word."
+-   Imposter card: "YOU ARE THE" + "Imposter" + "YOUR CLUE" + clue word +
+    "Blend in and work out the word from everyone's clues."
+-   Multiple imposters all get the same clue word. Imposters are not told
+    who the other imposters are.
+-   Both cards must use the exact same composable: same size, colours,
+    mascot, animation and haptics. Only the text changes.
+-   If an imposter is voted out, they get one guess at the main word (final
+    guess setting on by default). A correct guess wins it for the imposters
+    and earns the +2 bonus. Match the guess ignoring case and extra spaces.
+-   Bundle at least 300 main word / clue word pairs in
+    `assets/word_pairs.json`, spread across the plan's categories, including
+    Filipino Culture.
+
+### 19.2 Design system
+
+Match the screenshots. Full tokens are in [design-system.md](design-system.md).
+
+-   Font: Nunito (bundle the .ttf files in `res/font`, never download them),
+    weights 700/800/900. Headings 900.
+-   Colours: background `#0B0A14`, card `#191530`, raised surface `#262046`,
+    inset track `#16122B`, border `#2E2752`, primary button `#7C4DFF`,
+    accent `#A78BFA`, success `#34D399`, warning `#FBBF24`, pink `#F472B6`,
+    blue `#60A5FA`, text `#F4F1FF`, secondary text `#C9C2E8`, muted text
+    `#A49DC4`.
+-   Shapes: pill buttons 60–62dp tall, cards 24–36dp corner radius, touch
+    targets at least 44dp. Primary buttons have a subtle darker inner bottom
+    edge (a "pressable" look).
+-   Player avatars: coloured circles with the initial in dark `#1B1433`,
+    colours cycling violet, green, amber, pink, blue.
+-   Bottom nav: Home, Words, a big round Play button in the centre, Scores,
+    Settings. Fade the content out behind the nav.
+
+### 19.3 Mascot "Sus"
+
+-   Rebuild it as a Compose `ImageVector` (or a VectorDrawable) from
+    `Sus.svg`. Add a mood parameter (`SUS`, `HAPPY`, `SHOCK`, `WINK`) and a
+    colour parameter for the body (default `#8B5CF6`).
+-   Where it appears: home header (sus), next-round card (wink), scoreboard
+    card (happy), pass-the-phone card (sus, large), vote screen (shock),
+    results (happy, green body when civilians win).
+
+### 19.4 Screens
+
+Home, Game Setup, Pass the Phone, Secret Card (one composable for both
+roles), Discussion (timer), Private Vote, Final Guess, Results,
+Scoreboard/History, Word Vault (custom words), Settings.
+
+### 19.5 Privacy
+
+`FLAG_SECURE` on the card and vote screens. Hide the card when the app goes
+to the background or the screen locks. Clear the reveal state before showing
+the next player. Never log or notify secret words.
+
+### 19.6 Delivery process
+
+Work in the plan's phase order. After each phase, run the unit tests
+(assignment, voting, ties, win conditions, scoring, final guess) and give a
+short summary before starting the next phase. Finish with a signed release
+APK and install instructions.

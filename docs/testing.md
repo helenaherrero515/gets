@@ -15,12 +15,15 @@ instance and get deterministic shuffles.
 
 ### Unit (domain)
 
+Run after every roadmap phase (Revision 1): assignment, voting, ties, win
+conditions, scoring, final guess.
+
 - Setup validation: 2 and 21 players rejected; blank and duplicate names
   rejected; imposter cap `(n−1)/2` for n = 3…20.
 - Word selection: respects category, difficulty fallback, custom toggle,
   avoids recent pairs when alternatives exist, still picks when none do.
 - Assignment: every player assigned once; exactly `k` imposters; civilians get
-  main word, imposters get imposter word; works for 3 and 20 players.
+  the main word, every imposter gets the same clue word; works for 3 and 20 players.
 - Card flow: reveal/hide sequencing; `hideCard` always conceals before
   advancing; last card moves to discussion.
 - Voting: self-vote, duplicate vote, eliminated voter/target rejected;
@@ -43,7 +46,8 @@ instance and get deterministic shuffles.
 
 - Home navigation to every destination.
 - Setup validation messages and Start enablement.
-- Card reveal/hide; card hidden after backgrounding.
+- Card reveal/hide; card hidden after backgrounding; civilian and imposter cards
+  render with the same size and layout (only text differs).
 - Discussion timer start/pause/reset.
 - Private voting flow, tie → revote.
 - Results, scoreboard, clear-with-confirmation.

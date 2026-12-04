@@ -11,7 +11,7 @@ below names where it is enforced so reviewers can check it.
 | No `INTERNET` / `ACCESS_NETWORK_STATE` permission | `AndroidManifest.xml` declares none; `tools:node="remove"` guards against libraries merging them in |
 | Word database ships in the APK | `app/src/main/assets/word_pairs.json`, seeded by `data/words/WordSeeder` |
 | All user data stays on device | Room (`ImposterDatabase`) and DataStore only; no backend, accounts, Firebase, analytics or ads |
-| No runtime downloads of fonts/images | Use bundled resources only; no downloadable Google Fonts, no remote image loaders |
+| No runtime downloads of fonts/images | Nunito is bundled as .ttf in `res/font`; no downloadable Google Fonts, no remote image loaders |
 | Backups don't leave the device | `android:allowBackup="false"` |
 | Meme images are bundled, not fetched | `assets/memes/` (user-supplied, git-ignored), read by `MemePicker` — see [memes.md](memes.md) |
 | Nothing waits on a server | No network client dependency exists in `libs.versions.toml` |
@@ -21,12 +21,17 @@ permission (check the merged manifest), does it phone home?
 
 ## Shared-device secrecy
 
+Since Revision 1 the imposter card says "Imposter" on it, so anyone who
+glimpses a revealed card learns that player's role. Keeping the screen hidden
+from others is what protects the game.
+
 | Rule | Enforced by |
 | --- | --- |
-| Screenshots / screen recording / recents thumbnail blocked | `MainActivity` sets `WindowManager.LayoutParams.FLAG_SECURE` for the whole app |
+| Screenshots / screen recording / recents thumbnail blocked | `FLAG_SECURE` is required on the card and vote screens (Revision 1). `MainActivity` currently sets it for the whole app, which covers that |
 | Card hidden when the app goes to background | Card screen observes lifecycle `ON_STOP` and calls `GameEngine.hideCurrentCard` (keeps the player's turn, re-hides the word) |
 | Card hidden before the next player's turn | `GameEngine.hideCard` sets `isRevealed = false` before advancing the index |
-| Civilian and imposter cards look identical | Cards show only the word; one `PrivacyCard` composable, no role-dependent colour, size, animation, sound or haptic |
+| Civilian and imposter cards look identical from a distance | One `SecretCard` composable for both roles; only the text differs (the imposter card says "Imposter"). No role-dependent size, colour, mascot, animation, sound or haptic |
+| Reveal state cleared before the next player | Hand-off (Pass the Phone) screen sits between every card; `isRevealed` is reset before the next name is shown |
 | Words never on unrelated screens | Only `ui/cards` (own card, while revealed) and `ui/results` (`Finished` phase) read `assignedWord` / `WordPair` |
 | No secrets in logs | Never log `GameSession`, `PlayerAssignment` or `WordPair`; `GameSession.toString()` is overridden to redact |
 | No secrets in notifications | The app posts no notifications in v1.0 |

@@ -11,7 +11,7 @@ unit-tested on the JVM with no emulator and no Android framework.
 └───────────────┬───────────────────────────────────────────────┬──────────────────┘
                 │ calls                                          │ observes Flows
 ┌───────────────▼────────────── domain/ (pure Kotlin) ──────────┐ │
-│ models/   Player, WordPair, Category, GameSettings, Role…     │ │
+│ models/   Player, WordPair(mainWord, clueWord), Category, …    │ │
 │ game/     GameEngine, GameSession, GamePhase, SetupValidator, │ │
 │           WordPairSelector, VoteCounter, WinChecker           │ │
 │ scoring/  ScoreCalculator                                     │ │
@@ -63,11 +63,11 @@ Phases (`domain/game/GamePhase.kt`):
 
 | Phase | Shown on screen | Secret info visible? |
 | --- | --- | --- |
-| `CardDistribution(index, isRevealed)` | `ui/cards` | Only the current player's card, only while `isRevealed` |
+| `CardDistribution(index, isRevealed)` | `ui/cards` (Pass the Phone → Secret Card) | Only the current player's word or clue, only while `isRevealed` |
 | `Discussion(round)` | `ui/discussion` | No |
 | `Voting(round, votes)` | `ui/voting` | No; individual votes never shown |
 | `VoteReveal(round)` | `ui/voting` | Tally and eliminated player's role |
-| `FinalGuess(imposterId)` | `ui/results` | No |
+| `FinalGuess(imposterId)` | `ui/results` (Final Guess) | No |
 | `Finished(result)` | `ui/results` | Yes — both words and all roles |
 
 ## Data flow
@@ -115,8 +115,9 @@ com.imposter.party
 │   ├── settings/            SettingsRepository, AppSettings
 │   └── words/               WordSeeder, bundled JSON model
 └── ui/
-    ├── theme/               Colors, typography, ImposterTheme
-    ├── components/          Shared buttons, PrivacyCard, PlaceholderScreen
+    ├── theme/               Design-system tokens (design-system.md), Nunito, ImposterTheme
+    ├── components/          Pill buttons, SecretCard, PlayerAvatar, BottomNav, PlaceholderScreen
+    ├── mascot/              Sus ImageVector with mood (SUS/HAPPY/SHOCK/WINK) and body colour
     ├── game/                GameViewModel — holds the session for all play screens
     ├── memes/               MemePicker, captions, MemeDialog ("MALI!" reactions)
     └── home/ setup/ categories/ cards/ discussion/ voting/ results/ scoreboard/ words/ settings/

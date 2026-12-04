@@ -51,23 +51,29 @@ It is built around three ideas:
 
 ## The Story
 
-It started with a game of Imposter on a friend's phone. We were playing a
-popular version, and I got annoyed: before I could even see the first word,
-an ad popped up. Every round, the same wait.
-
-I said it would be nice to just play it without the ads. My friend said,
-*"You can just recreate it."*
+It all started with a simple game of Imposter on a friend's phone. I got annoyed by the endless ads, and when I said it would be nice to play without them, my friend simply replied, "You can just recreate it."
 
 So I did.
 
-This app is for my friends. The wrong accusations, the laughs at the SM Sta.
-Mesa, the "GETS" every time, the dramatic plot twist, and the laughter every
-time someone was caught out. So I built a version we can play again, with no
-ads in the way and a design that feels like ours.
+But somewhere along the way, this became more than just a game. It became a little piece of the memories I wish I could relive.
 
-**This one is for you, friends. I miss laughing with you guys.** 💚
+The wrong accusations, the endless laughter at SM Sta. Mesa, the countless "GETS!", the dramatic plot twists, and the chaos that made even the simplest moments unforgettable.
 
-For Angel, Jeya, Gracelyn, Ares, Albert, TG, Jaron, Ericka and Nica.
+I made this so we could play again, without interruptions. But truthfully, I think I made it because I miss those days. I miss how easily we laughed, how a silly game could make an ordinary day special, and how happy we were without even realizing it.
+
+Funny how something so small can hold so many memories.
+
+This one's for you, friends. Thank you for giving me moments I'll always wish I could go back to. I don't know when we'll all get to laugh like that again, but until then, here's a little something to remind us of those days.
+
+Most of all, I miss laughing with you guys.
+
+With all my love, 💚
+
+For Angel, Jeya, Gracelyn, Ares, Albert, TG, Jaron, Ericka, and Nica.
+
+<p align="center">
+  <img src="docs/media/friends.jpg" alt="Angel, Jeya, Gracelyn, Ares, Albert, TG, Jaron, Ericka and Nica together outdoors at sunset" width="720">
+</p>
 
 ---
 

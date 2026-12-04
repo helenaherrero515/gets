@@ -68,11 +68,12 @@ I said it would be nice to just play it without the ads. My friend said,
 
 So I did.
 
-This app is for my friends. The late-night rounds, the wrong accusations, the
-dramatic revotes, and the laughter every time someone was caught out. I built
-it so we can play again, with no ads in the way.
+This app is for my friends. The wrong accusations, the laughs at the SM Sta.
+Mesa, the "GETS" every time, the dramatic plot twist, and the laughter every
+time someone was caught out. I built it so we can play again, with no ads in
+the way.
 
-**This one is for you, friends. I miss you all.** 💚
+**This one is for you, friends. I miss laughing with you guys.** 💚
 
 ---
 

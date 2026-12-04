@@ -199,9 +199,9 @@ revote, final guess, back-button and background-hide).
 
 ## Author
 
-| GitHub | Project |
-| :-- | :-- |
-| [@helenaherrero515](https://github.com/helenaherrero515) | Imposter — offline pass-and-play word game for Android |
+| GitHub | Role | Project |
+| :-- | :-- | :-- |
+| [@helenaherrero515](https://github.com/helenaherrero515) | Full stack developer | Imposter — offline pass-and-play word game for Android |
 
 ---
 

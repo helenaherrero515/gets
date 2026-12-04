@@ -63,7 +63,7 @@ I made this so we could play again, without interruptions. But truthfully, I thi
 
 Funny how something so small can hold so many memories.
 
-This one's for you, friends. Thank you for giving me moments I'll always wish I could go back to. I don't know when we'll all get to laugh like that again, but until then, here's a little something to remind us of those days.
+This one's for you, friends. Thank you for giving me moments I'll always wish I could go back to. I don't know when we'll all get to laugh like that again, but I hope we get the chance to play this game I made, a better version of the one that started it all, together again.
 
 Most of all, I miss laughing with you guys.
 

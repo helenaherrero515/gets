@@ -62,8 +62,8 @@ So I did.
 
 This app is for my friends. The wrong accusations, the laughs at the SM Sta.
 Mesa, the "GETS" every time, the dramatic plot twist, and the laughter every
-time someone was caught out. I built it so we can play again, with no ads in
-the way.
+time someone was caught out. So I built a version we can play again, with no
+ads in the way and a design that feels like ours.
 
 **This one is for you, friends. I miss laughing with you guys.** 💚
 

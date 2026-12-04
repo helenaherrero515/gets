@@ -20,14 +20,6 @@
 </p>
 
 <p align="center">
-  <img alt="Offline" src="https://img.shields.io/badge/Offline-Always-245C43?style=flat-square&labelColor=26332D">
-  <img alt="Pass and Play" src="https://img.shields.io/badge/Pass%20and%20Play-One%20Phone-6B9B72?style=flat-square&labelColor=26332D">
-  <img alt="3 to 20 Players" src="https://img.shields.io/badge/3%E2%80%9320%20Players-Social%20Deduction-98D746?style=flat-square&labelColor=26332D">
-  <img alt="No Internet" src="https://img.shields.io/badge/No%20INTERNET%20Permission-Private-B7F9ED?style=flat-square&labelColor=26332D">
-  <img alt="Release v1.0" src="https://img.shields.io/badge/Release-v1.0.0-245C43?style=flat-square&labelColor=26332D">
-</p>
-
-<p align="center">
   <a href="#about">About</a> ·
   <a href="#the-story">Story</a> ·
   <a href="#what-you-can-play">Play</a> ·

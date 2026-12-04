@@ -80,6 +80,10 @@ class SettingsRepository(context: Context) {
         )
     }
 
+    val lastPlayersFlow: Flow<List<String>> = store.data.map { p ->
+        p[Keys.LAST_PLAYERS]?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
+    }
+
     /** Player names from the last game, so setup starts where the group left off. */
     suspend fun lastPlayers(): List<String> =
         store.data.first()[Keys.LAST_PLAYERS]?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()

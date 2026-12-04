@@ -26,6 +26,16 @@ class WordRepository(private val dao: WordDao) {
 
     suspend fun allPairs(): List<WordPair> = dao.allPairs().map { it.toDomain() }
 
+    fun observeAllPairs(): Flow<List<WordPair>> = dao.observeAllPairs().map { list -> list.map { it.toDomain() } }
+
+    fun observePairCount(): Flow<Int> = dao.observePairCount()
+
+    fun observeCategoryCount(): Flow<Int> = dao.observeCategoryCount()
+
+    /** True if another category (built-in or custom) already has this name. */
+    suspend fun categoryNameTaken(name: String, excludeId: String = ""): Boolean =
+        dao.countCategoriesNamed(name.trim(), excludeId) > 0
+
     /** Creates (id = null) or edits a custom pair. Returns an error instead of saving invalid input. */
     suspend fun saveCustomPair(
         id: String?,

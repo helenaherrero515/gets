@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -74,6 +77,8 @@ class SetupViewModel(
                 base = defaults,
             ).clampImposters()
             pairs.value = words.allPairs()
+            // Remember the crew as it's edited, so Home's player rail and quick start keep it.
+            form.map { it.players }.distinctUntilChanged().drop(1).collect { settings.setLastPlayers(it) }
         }
     }
 

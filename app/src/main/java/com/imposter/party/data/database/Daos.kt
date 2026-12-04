@@ -18,6 +18,18 @@ interface WordDao {
     @Query("SELECT * FROM word_pairs")
     suspend fun allPairs(): List<WordPairEntity>
 
+    @Query("SELECT * FROM word_pairs ORDER BY mainWord COLLATE NOCASE")
+    fun observeAllPairs(): Flow<List<WordPairEntity>>
+
+    @Query("SELECT COUNT(*) FROM word_pairs")
+    fun observePairCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM categories")
+    fun observeCategoryCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM categories WHERE lower(name) = lower(:name) AND id != :excludeId")
+    suspend fun countCategoriesNamed(name: String, excludeId: String): Int
+
     @Query(
         "SELECT COUNT(*) FROM word_pairs WHERE categoryId = :categoryId AND id != :excludeId " +
             "AND lower(mainWord) = lower(:mainWord) AND lower(clueWord) = lower(:clueWord)",

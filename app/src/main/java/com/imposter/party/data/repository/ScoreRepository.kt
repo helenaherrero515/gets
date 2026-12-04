@@ -57,6 +57,10 @@ class ScoreRepository(private val db: ImposterDatabase) {
         }
     }
 
+    /** The finished game stored with a history entry, or null if it can't be read. */
+    fun decodeSession(entry: GameHistoryEntity): GameSession? =
+        runCatching { SessionJson.decodeFromString(GameSession.serializer(), entry.sessionJson) }.getOrNull()
+
     suspend fun clearScoresAndHistory() = db.withTransaction {
         dao.clearProfiles()
         dao.clearHistory()

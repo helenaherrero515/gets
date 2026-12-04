@@ -218,7 +218,7 @@ private fun PlayerChip(name: String, index: Int, editing: Boolean, onEdit: () ->
             PlayerAvatar(name, index, size = 32.dp)
             Text(name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(max = 140.dp), maxLines = 1)
         }
-        CircleIconButton(ImposterIcons.Close, "Remove $name", onRemove, container = Card, tint = NavInactive, size = 36.dp)
+        CircleIconButton(ImposterIcons.Close, "Remove $name", onRemove, container = Card, tint = NavInactive, size = 44.dp)
     }
 }
 

@@ -1,11 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder mark: a mask-like question glyph. Replace with final artwork in Phase 6. -->
+<!-- Launcher foreground: Sus (docs/design/Sus.svg), scaled into the 66dp adaptive-icon safe zone.
+     The hat is lifted to #2A2156 so it reads against the dark icon background. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="@color/launcher_foreground"
-        android:pathData="M54,30c-11,0 -19,7 -19,16h9c0,-4 4,-8 10,-8s10,3 10,7c0,8 -14,8 -14,20v3h9v-2c0,-9 14,-10 14,-21c0,-9 -8,-15 -19,-15zM49,72h10v9h-10z" />
+    <group android:scaleX="0.6" android:scaleY="0.6" android:translateX="18" android:translateY="17">
+        <path android:fillColor="#000000" android:fillAlpha="0.35" android:pathData="M28,113 a32,4.5 0 1,0 64,0 a32,4.5 0 1,0 -64,0 Z" />
+        <path android:fillColor="#8B5CF6" android:pathData="M60 16 C88 16 102 38 102 64 L102 98 Q102 107 94 104 Q88 101 84 105 Q78 111 72 105 Q66 100 60 105 Q54 111 48 105 Q42 100 36 105 Q30 111 26 104 Q18 107 18 98 L18 64 C18 38 32 16 60 16 Z" />
+        <path android:fillColor="#000000" android:fillAlpha="0.16" android:pathData="M102 64 L102 98 Q102 107 94 104 Q88 101 84 105 Q78 111 72 105 Q80 96 86 80 Q92 60 86 30 Q102 42 102 64 Z" />
+        <group android:rotation="-35" android:pivotX="38" android:pivotY="38">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.35" android:pathData="M29,38 a9,5 0 1,0 18,0 a9,5 0 1,0 -18,0 Z" />
+        </group>
+        <group android:rotation="-9" android:pivotX="60" android:pivotY="20">
+            <path android:fillColor="#2A2156" android:pathData="M38 22 Q39 3 60 5 Q81 3 82 22 Z" />
+            <path android:fillColor="#FBBF24" android:pathData="M38.5,15 h43 v6 h-43 Z" />
+            <path android:fillColor="#2A2156" android:pathData="M25,22.5 a35,6 0 1,0 70,0 a35,6 0 1,0 -70,0 Z" />
+        </group>
+        <path android:fillColor="#1B1433" android:pathData="M98 50 L112 43 L109 52 L113 60 L98 58 Z" />
+        <path android:fillColor="#1B1433" android:pathData="M31.5,44 h57.0 a12.5,12.5 0 0,1 12.5,12.5 v0.0 a12.5,12.5 0 0,1 -12.5,12.5 h-57.0 a12.5,12.5 0 0,1 -12.5,-12.5 v-0.0 a12.5,12.5 0 0,1 12.5,-12.5 Z" />
+        <path android:fillColor="#F472B6" android:fillAlpha="0.6" android:pathData="M26,80 a6,3.5 0 1,0 12,0 a6,3.5 0 1,0 -12,0 Z" />
+        <path android:fillColor="#F472B6" android:fillAlpha="0.6" android:pathData="M82,80 a6,3.5 0 1,0 12,0 a6,3.5 0 1,0 -12,0 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M35,57 a9,8 0 1,0 18,0 a9,8 0 1,0 -18,0 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M67,57 a9,8 0 1,0 18,0 a9,8 0 1,0 -18,0 Z" />
+        <path android:fillColor="#1B1433" android:pathData="M44.8,59 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0 Z" />
+        <path android:fillColor="#1B1433" android:pathData="M76.8,59 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0 Z" />
+        <path android:fillColor="#1B1433" android:pathData="M34,47 h21 v6 h-21 Z" />
+        <path android:fillColor="#1B1433" android:pathData="M66,47 h21 v6 h-21 Z" />
+        <path android:strokeColor="#1B1433" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M49 85 Q61 91 72 80" />
+    </group>
 </vector>

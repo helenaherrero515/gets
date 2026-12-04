@@ -1,63 +1,253 @@
 package com.imposter.party.ui.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.imposter.party.domain.game.GamePhase
 import com.imposter.party.domain.game.GameSession
+import com.imposter.party.domain.models.Difficulty
+import com.imposter.party.ui.components.BottomNavHeight
 import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.SecondaryButton
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
+import com.imposter.party.ui.theme.Accent
+import com.imposter.party.ui.theme.Border
 import com.imposter.party.ui.theme.Card
+import com.imposter.party.ui.theme.Dashed
+import com.imposter.party.ui.theme.MascotBody
+import com.imposter.party.ui.theme.NavInactive
+import com.imposter.party.ui.theme.Panel
+import com.imposter.party.ui.theme.Primary
+import com.imposter.party.ui.theme.Success
 import com.imposter.party.ui.theme.TextMuted
 import com.imposter.party.ui.theme.TextSecondary
+import com.imposter.party.ui.theme.Track
+import com.imposter.party.ui.theme.Warning
 
-// TODO(#24): full Home layout and bottom navigation per docs/design/mockups/Main.dc.html.
+/** Home (issue #24). Mockup: docs/design/mockups/Main.dc.html. The bottom nav is drawn by the NavHost. */
 @Composable
 fun HomeScreen(
     savedGame: GameSession?,
     onResume: () -> Unit,
     onDiscard: () -> Unit,
-    onPlay: () -> Unit,
-    onCustomWords: () -> Unit,
-    onScoreboard: () -> Unit,
-    onSettings: () -> Unit,
+    onStartGame: (players: List<String>, imposters: Int) -> Unit,
+    onEditSetup: () -> Unit,
+    onOpenVault: () -> Unit,
+    onScores: () -> Unit,
+    vm: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
+    val state by vm.state.collectAsStateWithLifecycle()
+
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = BottomNavHeight + 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Header(state.gamesPlayed, onScores)
+        PlayerRail(state.players, onEditSetup)
+        savedGame?.let { ResumeCard(it, onResume, onDiscard) }
+        NextRoundCard(state, onStart = { onStartGame(state.players, state.imposters) }, onEditSetup = onEditSetup)
+        VaultCard(state.pairCount, state.categories.size, onOpenVault)
+        state.leader?.let { leader ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card)
+                    .clickable(role = Role.Button, onClick = onScores).padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Sus(mood = SusMood.HAPPY, size = 60.dp)
+                Column(Modifier.weight(1f)) {
+                    Text("${leader.displayName} leads", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        "${leader.totalPoints} pts · ${leader.imposterWins} imposter ${if (leader.imposterWins == 1) "win" else "wins"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextMuted,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Header(gamesPlayed: Int, onScores: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Sus(mood = SusMood.SUS, size = 50.dp)
             Text("Imposter", style = MaterialTheme.typography.displaySmall)
         }
-        Text("One phone. One secret word. Someone is bluffing.", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+        Row(
+            Modifier.clip(CircleShape).background(Card).clickable(role = Role.Button, onClick = onScores)
+                .semantics { contentDescription = "$gamesPlayed games played. Open scores" }
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(ImposterIcons.Trophy, contentDescription = null, tint = Warning, modifier = Modifier.size(22.dp))
+            Text("$gamesPlayed", style = MaterialTheme.typography.titleLarge, color = Warning)
+        }
+    }
+}
 
-        savedGame?.let { ResumeCard(it, onResume, onDiscard) }
+/** The remembered crew on the inset track, with a dashed add button that opens setup. */
+@Composable
+private fun PlayerRail(players: List<String>, onAdd: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(CircleShape).background(Track).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        players.forEachIndexed { i, name ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(52.dp)) {
+                PlayerAvatar(name, i, size = 46.dp)
+                Text(name, style = MaterialTheme.typography.labelSmall, color = TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(52.dp)) {
+            Box(
+                Modifier.size(46.dp).clip(CircleShape).border(2.dp, Dashed, CircleShape)
+                    .clickable(role = Role.Button, onClickLabel = "Add player", onClick = onAdd),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(ImposterIcons.Plus, contentDescription = "Add player", tint = TextMuted, modifier = Modifier.size(20.dp))
+            }
+            Text("Add", style = MaterialTheme.typography.labelSmall, color = NavInactive)
+        }
+    }
+}
 
-        Spacer(Modifier.padding(4.dp))
-        PrimaryButton("Play game", onPlay, trailingIcon = ImposterIcons.ArrowRight)
-        SecondaryButton("Word vault", onCustomWords, leadingIcon = ImposterIcons.Vault)
-        SecondaryButton("Scores", onScoreboard, leadingIcon = ImposterIcons.Scores)
-        SecondaryButton("Settings", onSettings, leadingIcon = ImposterIcons.Settings)
+@Composable
+private fun NextRoundCard(state: HomeUiState, onStart: () -> Unit, onEditSetup: () -> Unit) {
+    val players = state.players.size
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Next round", style = MaterialTheme.typography.headlineSmall)
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Card).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.BottomCenter) {
+                // Dotted arc: imposters vs the crew.
+                val share = if (players > 0) state.imposters.toFloat() / players else 0.2f
+                Canvas(Modifier.fillMaxSize().padding(top = 16.dp)) {
+                    val w = 12.dp.toPx()
+                    val r = size.width / 2 - w
+                    val topLeft = Offset(size.width / 2 - r, size.height - r)
+                    val arc = Size(r * 2, r * 2)
+                    val dots = PathEffect.dashPathEffect(floatArrayOf(1f, 17.dp.toPx()))
+                    drawArc(Border, 180f, 180f, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round, pathEffect = dots))
+                    drawArc(Accent, 180f, 180f * share, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round, pathEffect = dots))
+                }
+                Sus(mood = SusMood.WINK, size = 40.dp, modifier = Modifier.align(Alignment.BottomStart).offset(x = (-8).dp))
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${state.imposters}", style = MaterialTheme.typography.displayLarge.copy(fontSize = 88.sp, lineHeight = 88.sp, letterSpacing = (-3).sp))
+                    Text(if (players > 0) "of $players" else "", style = MaterialTheme.typography.headlineLarge, color = TextSecondary, modifier = Modifier.padding(bottom = 12.dp))
+                }
+            }
+            Text(
+                if (state.imposters == 1) "imposter hiding in your crew" else "imposters hiding in your crew",
+                style = MaterialTheme.typography.bodyLarge,
+                color = TextSecondary,
+            )
+            Text(settingsLine(state), style = MaterialTheme.typography.bodySmall, color = NavInactive, modifier = Modifier.padding(top = 4.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PrimaryButton(
+                    "Start game",
+                    onClick = { if (state.canQuickStart) onStart() else onEditSetup() },
+                    modifier = Modifier.weight(1.2f),
+                    height = 60.dp,
+                )
+                SecondaryButton("Edit setup", onEditSetup, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+private fun settingsLine(state: HomeUiState): String {
+    val d = state.defaults
+    val difficulty = when (d.difficulty) {
+        Difficulty.EASY -> "Easy"
+        Difficulty.NORMAL -> "Normal"
+        Difficulty.HARD -> "Hard"
+    }
+    val timer = d.timerSeconds?.let { "${it}s timer" } ?: "No timer"
+    val crew = if (state.players.size < 3) "Add 3+ players" else "Random category"
+    return "$crew · $difficulty · $timer"
+}
+
+@Composable
+private fun VaultCard(pairs: Int, categories: Int, onOpen: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(28.dp)).background(Card)) {
+        Box(Modifier.width(140.dp).fillMaxSize().background(Panel), contentAlignment = Alignment.Center) {
+            MiniCard("Apple", Success, Color(0xFF0B2A20), -14f, Modifier.offset(x = (-22).dp, y = (-4).dp))
+            MiniCard("Orchard", Warning, Color(0xFF3A2600), 12f, Modifier.offset(x = 22.dp, y = (-8).dp))
+            MiniCard("?", MascotBody, Color.White, -3f, Modifier.offset(y = 10.dp).border(4.dp, Panel, RoundedCornerShape(12.dp)), big = true)
+        }
+        Column(Modifier.padding(16.dp).fillMaxSize(), verticalArrangement = Arrangement.Center) {
+            Text("Word vault", style = MaterialTheme.typography.titleLarge)
+            Text("$pairs pairs · $categories categories · works offline", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier.clip(CircleShape).background(Primary).clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 20.dp, vertical = 10.dp),
+            ) { Text("Open vault", style = MaterialTheme.typography.titleSmall, color = Color.White) }
+        }
+    }
+}
+
+@Composable
+private fun MiniCard(text: String, fill: Color, ink: Color, angle: Float, modifier: Modifier = Modifier, big: Boolean = false) {
+    Box(
+        modifier.rotate(angle).size(width = 62.dp, height = 84.dp).clip(RoundedCornerShape(12.dp)).background(fill),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = if (big) MaterialTheme.typography.displaySmall else MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = ink)
     }
 }
 
@@ -73,11 +263,11 @@ private fun ResumeCard(saved: GameSession, onResume: () -> Unit, onDiscard: () -
         is GamePhase.Finished -> "Finished"
     }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).border(2.dp, Accent, RoundedCornerShape(28.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Sus(mood = SusMood.WINK, size = 52.dp)
+            Sus(mood = SusMood.SHOCK, size = 52.dp)
             Column {
                 Text("Game in progress", style = MaterialTheme.typography.titleLarge)
                 Text("${saved.players.size} players · $where", style = MaterialTheme.typography.bodyMedium, color = TextMuted)

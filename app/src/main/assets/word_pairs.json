@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "categories": [
   {
    "id": "food",
@@ -48,6 +48,10 @@
   {
    "id": "filipino",
    "name": "Filipino Culture"
+  },
+  {
+   "id": "memes",
+   "name": "Pinoy Memes & Internet Humor"
   },
   {
    "id": "mixed",
@@ -140,6 +144,90 @@
    "difficulty": "NORMAL"
   },
   {
+   "id": "food-013",
+   "mainWord": "Milk Tea",
+   "imposterWord": "Coffee Jelly",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-014",
+   "mainWord": "Donut",
+   "imposterWord": "Bagel",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-015",
+   "mainWord": "Hotdog",
+   "imposterWord": "Sausage",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-016",
+   "mainWord": "Fries",
+   "imposterWord": "Chips",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-017",
+   "mainWord": "Ketchup",
+   "imposterWord": "Banana Ketchup",
+   "categoryId": "food",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "food-018",
+   "mainWord": "Mango",
+   "imposterWord": "Papaya",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-019",
+   "mainWord": "Watermelon",
+   "imposterWord": "Melon",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-020",
+   "mainWord": "Steak",
+   "imposterWord": "Pork Chop",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-021",
+   "mainWord": "Shawarma",
+   "imposterWord": "Burrito",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-022",
+   "mainWord": "Ramen",
+   "imposterWord": "Pho",
+   "categoryId": "food",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "food-023",
+   "mainWord": "Cookies",
+   "imposterWord": "Brownies",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-024",
+   "mainWord": "Soup",
+   "imposterWord": "Stew",
+   "categoryId": "food",
+   "difficulty": "HARD"
+  },
+  {
    "id": "animals-001",
    "mainWord": "Lion",
    "imposterWord": "Tiger",
@@ -208,6 +296,90 @@
    "imposterWord": "Hamster",
    "categoryId": "animals",
    "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-011",
+   "mainWord": "Monkey",
+   "imposterWord": "Gorilla",
+   "categoryId": "animals",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "animals-012",
+   "mainWord": "Penguin",
+   "imposterWord": "Seal",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-013",
+   "mainWord": "Owl",
+   "imposterWord": "Bat",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-014",
+   "mainWord": "Snake",
+   "imposterWord": "Eel",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-015",
+   "mainWord": "Bee",
+   "imposterWord": "Wasp",
+   "categoryId": "animals",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "animals-016",
+   "mainWord": "Carabao",
+   "imposterWord": "Cow",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-017",
+   "mainWord": "Octopus",
+   "imposterWord": "Squid",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-018",
+   "mainWord": "Spider",
+   "imposterWord": "Scorpion",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-019",
+   "mainWord": "Turtle",
+   "imposterWord": "Tortoise",
+   "categoryId": "animals",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "animals-020",
+   "mainWord": "Parrot",
+   "imposterWord": "Pigeon",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-021",
+   "mainWord": "Goat",
+   "imposterWord": "Sheep",
+   "categoryId": "animals",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "animals-022",
+   "mainWord": "Mosquito",
+   "imposterWord": "Fly",
+   "categoryId": "animals",
+   "difficulty": "EASY"
   },
   {
    "id": "places-001",
@@ -280,6 +452,90 @@
    "difficulty": "NORMAL"
   },
   {
+   "id": "places-011",
+   "mainWord": "Restaurant",
+   "imposterWord": "Fast Food",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-012",
+   "mainWord": "Gym",
+   "imposterWord": "Spa",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-013",
+   "mainWord": "Office",
+   "imposterWord": "Coworking Space",
+   "categoryId": "places",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "places-014",
+   "mainWord": "Zoo",
+   "imposterWord": "Aquarium",
+   "categoryId": "places",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "places-015",
+   "mainWord": "Bank",
+   "imposterWord": "ATM",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-016",
+   "mainWord": "Palengke",
+   "imposterWord": "Supermarket",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-017",
+   "mainWord": "Bakery",
+   "imposterWord": "Café",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-018",
+   "mainWord": "Prison",
+   "imposterWord": "Police Station",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-019",
+   "mainWord": "Resort",
+   "imposterWord": "Water Park",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-020",
+   "mainWord": "Museum",
+   "imposterWord": "Art Gallery",
+   "categoryId": "places",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "places-021",
+   "mainWord": "Cemetery",
+   "imposterWord": "Funeral Parlor",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-022",
+   "mainWord": "Barbershop",
+   "imposterWord": "Salon",
+   "categoryId": "places",
+   "difficulty": "EASY"
+  },
+  {
    "id": "technology-001",
    "mainWord": "Laptop",
    "imposterWord": "Desktop",
@@ -350,6 +606,90 @@
    "difficulty": "NORMAL"
   },
   {
+   "id": "technology-011",
+   "mainWord": "TikTok",
+   "imposterWord": "Instagram Reels",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-012",
+   "mainWord": "Messenger",
+   "imposterWord": "Viber",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-013",
+   "mainWord": "Smartwatch",
+   "imposterWord": "Fitness Band",
+   "categoryId": "technology",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "technology-014",
+   "mainWord": "Charger",
+   "imposterWord": "Power Bank",
+   "categoryId": "technology",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "technology-015",
+   "mainWord": "Mouse",
+   "imposterWord": "Trackpad",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-016",
+   "mainWord": "Google",
+   "imposterWord": "ChatGPT",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-017",
+   "mainWord": "Selfie Stick",
+   "imposterWord": "Tripod",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-018",
+   "mainWord": "USB",
+   "imposterWord": "SD Card",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-019",
+   "mainWord": "Game Console",
+   "imposterWord": "Gaming PC",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-020",
+   "mainWord": "GCash",
+   "imposterWord": "Maya",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-021",
+   "mainWord": "Smart TV",
+   "imposterWord": "Projector",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-022",
+   "mainWord": "Password",
+   "imposterWord": "PIN",
+   "categoryId": "technology",
+   "difficulty": "EASY"
+  },
+  {
    "id": "sports-001",
    "mainWord": "Football",
    "imposterWord": "Basketball",
@@ -416,6 +756,90 @@
    "id": "sports-010",
    "mainWord": "Baseball",
    "imposterWord": "Cricket",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-011",
+   "mainWord": "Bowling",
+   "imposterWord": "Darts",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-012",
+   "mainWord": "Arnis",
+   "imposterWord": "Fencing",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-013",
+   "mainWord": "Karate",
+   "imposterWord": "Taekwondo",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-014",
+   "mainWord": "Marathon",
+   "imposterWord": "Triathlon",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-015",
+   "mainWord": "Yoga",
+   "imposterWord": "Pilates",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-016",
+   "mainWord": "Cycling",
+   "imposterWord": "Spinning",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-017",
+   "mainWord": "Table Tennis",
+   "imposterWord": "Pickleball",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-018",
+   "mainWord": "Weightlifting",
+   "imposterWord": "CrossFit",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-019",
+   "mainWord": "Mobile Legends",
+   "imposterWord": "Dota",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-020",
+   "mainWord": "Referee",
+   "imposterWord": "Coach",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-021",
+   "mainWord": "Medal",
+   "imposterWord": "Trophy",
+   "categoryId": "sports",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "sports-022",
+   "mainWord": "Sabong",
+   "imposterWord": "Horse Racing",
    "categoryId": "sports",
    "difficulty": "HARD"
   },
@@ -490,6 +914,90 @@
    "difficulty": "NORMAL"
   },
   {
+   "id": "entertainment-011",
+   "mainWord": "Darna",
+   "imposterWord": "Wonder Woman",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-012",
+   "mainWord": "Teleserye",
+   "imposterWord": "K-Drama",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-013",
+   "mainWord": "Podcast",
+   "imposterWord": "Radio",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-014",
+   "mainWord": "Spider-Man",
+   "imposterWord": "Ant-Man",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-015",
+   "mainWord": "Disney",
+   "imposterWord": "Pixar",
+   "categoryId": "entertainment",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "entertainment-016",
+   "mainWord": "Popcorn",
+   "imposterWord": "Nachos",
+   "categoryId": "entertainment",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "entertainment-017",
+   "mainWord": "Comedian",
+   "imposterWord": "Host",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-018",
+   "mainWord": "Talent Show",
+   "imposterWord": "Reality Show",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-019",
+   "mainWord": "Vlogger",
+   "imposterWord": "Streamer",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-020",
+   "mainWord": "Zombie",
+   "imposterWord": "Mummy",
+   "categoryId": "entertainment",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "entertainment-021",
+   "mainWord": "K-Pop",
+   "imposterWord": "P-Pop",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-022",
+   "mainWord": "Eat Bulaga",
+   "imposterWord": "It's Showtime",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
    "id": "household-001",
    "mainWord": "Spoon",
    "imposterWord": "Fork",
@@ -556,6 +1064,90 @@
    "id": "household-010",
    "mainWord": "Bucket",
    "imposterWord": "Basin",
+   "categoryId": "household",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "household-011",
+   "mainWord": "Plate",
+   "imposterWord": "Bowl",
+   "categoryId": "household",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "household-012",
+   "mainWord": "Rice Cooker",
+   "imposterWord": "Air Fryer",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-013",
+   "mainWord": "Towel",
+   "imposterWord": "Bathrobe",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-014",
+   "mainWord": "Curtain",
+   "imposterWord": "Blinds",
+   "categoryId": "household",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "household-015",
+   "mainWord": "Kettle",
+   "imposterWord": "Thermos",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-016",
+   "mainWord": "Tabo",
+   "imposterWord": "Bidet",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-017",
+   "mainWord": "Remote Control",
+   "imposterWord": "Game Controller",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-018",
+   "mainWord": "Bed",
+   "imposterWord": "Hammock",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-019",
+   "mainWord": "Lamp",
+   "imposterWord": "Chandelier",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-020",
+   "mainWord": "Washing Machine",
+   "imposterWord": "Dishwasher",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-021",
+   "mainWord": "Scissors",
+   "imposterWord": "Knife",
+   "categoryId": "household",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "household-022",
+   "mainWord": "Walis Tingting",
+   "imposterWord": "Walis Tambo",
    "categoryId": "household",
    "difficulty": "HARD"
   },
@@ -630,6 +1222,90 @@
    "difficulty": "NORMAL"
   },
   {
+   "id": "professions-011",
+   "mainWord": "Firefighter",
+   "imposterWord": "Rescuer",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-012",
+   "mainWord": "Programmer",
+   "imposterWord": "Hacker",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-013",
+   "mainWord": "Jeepney Driver",
+   "imposterWord": "Tricycle Driver",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-014",
+   "mainWord": "Call Center Agent",
+   "imposterWord": "Virtual Assistant",
+   "categoryId": "professions",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "professions-015",
+   "mainWord": "Photographer",
+   "imposterWord": "Videographer",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-016",
+   "mainWord": "Mayor",
+   "imposterWord": "Barangay Captain",
+   "categoryId": "professions",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "professions-017",
+   "mainWord": "Waiter",
+   "imposterWord": "Bartender",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-018",
+   "mainWord": "Carpenter",
+   "imposterWord": "Mason",
+   "categoryId": "professions",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "professions-019",
+   "mainWord": "Veterinarian",
+   "imposterWord": "Pet Groomer",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-020",
+   "mainWord": "Tindera",
+   "imposterWord": "Cashier",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-021",
+   "mainWord": "Scientist",
+   "imposterWord": "Inventor",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-022",
+   "mainWord": "Delivery Rider",
+   "imposterWord": "Courier",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
    "id": "transportation-001",
    "mainWord": "Car",
    "imposterWord": "Taxi",
@@ -696,6 +1372,90 @@
    "id": "transportation-010",
    "mainWord": "Scooter",
    "imposterWord": "Skateboard",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-011",
+   "mainWord": "Grab",
+   "imposterWord": "Angkas",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-012",
+   "mainWord": "Pedicab",
+   "imposterWord": "Kuliglig",
+   "categoryId": "transportation",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "transportation-013",
+   "mainWord": "Ambulance",
+   "imposterWord": "Fire Truck",
+   "categoryId": "transportation",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "transportation-014",
+   "mainWord": "Cruise Ship",
+   "imposterWord": "Ferry",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-015",
+   "mainWord": "Bangka",
+   "imposterWord": "Kayak",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-016",
+   "mainWord": "Hot Air Balloon",
+   "imposterWord": "Blimp",
+   "categoryId": "transportation",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "transportation-017",
+   "mainWord": "Elevator",
+   "imposterWord": "Escalator",
+   "categoryId": "transportation",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "transportation-018",
+   "mainWord": "Jet Ski",
+   "imposterWord": "Speedboat",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-019",
+   "mainWord": "Bullet Train",
+   "imposterWord": "LRT",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-020",
+   "mainWord": "Tank",
+   "imposterWord": "Armored Car",
+   "categoryId": "transportation",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "transportation-021",
+   "mainWord": "Cable Car",
+   "imposterWord": "Zipline",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-022",
+   "mainWord": "Wheelchair",
+   "imposterWord": "Stroller",
    "categoryId": "transportation",
    "difficulty": "NORMAL"
   },
@@ -770,6 +1530,90 @@
    "difficulty": "NORMAL"
   },
   {
+   "id": "school-011",
+   "mainWord": "Crayons",
+   "imposterWord": "Markers",
+   "categoryId": "school",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "school-012",
+   "mainWord": "Ruler",
+   "imposterWord": "Protractor",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-013",
+   "mainWord": "Field Trip",
+   "imposterWord": "Camping",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-014",
+   "mainWord": "Report Card",
+   "imposterWord": "Diploma",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-015",
+   "mainWord": "Uniform",
+   "imposterWord": "PE Shirt",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-016",
+   "mainWord": "Classroom",
+   "imposterWord": "Laboratory",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-017",
+   "mainWord": "History",
+   "imposterWord": "Geography",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-018",
+   "mainWord": "Scholarship",
+   "imposterWord": "Allowance",
+   "categoryId": "school",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "school-019",
+   "mainWord": "Thesis",
+   "imposterWord": "Research Paper",
+   "categoryId": "school",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "school-020",
+   "mainWord": "Recitation",
+   "imposterWord": "Reporting",
+   "categoryId": "school",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "school-021",
+   "mainWord": "Cheating",
+   "imposterWord": "Copying",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-022",
+   "mainWord": "Eraser",
+   "imposterWord": "Correction Tape",
+   "categoryId": "school",
+   "difficulty": "EASY"
+  },
+  {
    "id": "nature-001",
    "mainWord": "Sun",
    "imposterWord": "Moon",
@@ -838,6 +1682,90 @@
    "imposterWord": "Savanna",
    "categoryId": "nature",
    "difficulty": "HARD"
+  },
+  {
+   "id": "nature-011",
+   "mainWord": "Ocean",
+   "imposterWord": "Sea",
+   "categoryId": "nature",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "nature-012",
+   "mainWord": "Cloud",
+   "imposterWord": "Fog",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-013",
+   "mainWord": "Thunder",
+   "imposterWord": "Lightning",
+   "categoryId": "nature",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "nature-014",
+   "mainWord": "Coconut Tree",
+   "imposterWord": "Palm Tree",
+   "categoryId": "nature",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "nature-015",
+   "mainWord": "Waterfall",
+   "imposterWord": "Spring",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-016",
+   "mainWord": "Cave",
+   "imposterWord": "Tunnel",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-017",
+   "mainWord": "Sunflower",
+   "imposterWord": "Daisy",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-018",
+   "mainWord": "Coral Reef",
+   "imposterWord": "Seaweed",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-019",
+   "mainWord": "Bamboo",
+   "imposterWord": "Rattan",
+   "categoryId": "nature",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "nature-020",
+   "mainWord": "Hill",
+   "imposterWord": "Cliff",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-021",
+   "mainWord": "Mango Tree",
+   "imposterWord": "Acacia",
+   "categoryId": "nature",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "nature-022",
+   "mainWord": "Wind",
+   "imposterWord": "Storm",
+   "categoryId": "nature",
+   "difficulty": "EASY"
   },
   {
    "id": "filipino-001",
@@ -924,6 +1852,342 @@
    "difficulty": "NORMAL"
   },
   {
+   "id": "filipino-013",
+   "mainWord": "Kare-Kare",
+   "imposterWord": "Dinuguan",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-014",
+   "mainWord": "Sinulog",
+   "imposterWord": "Ati-Atihan",
+   "categoryId": "filipino",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "filipino-015",
+   "mainWord": "Simbang Gabi",
+   "imposterWord": "Misa de Gallo",
+   "categoryId": "filipino",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "filipino-016",
+   "mainWord": "Pancit",
+   "imposterWord": "Lomi",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-017",
+   "mainWord": "Bahay Kubo",
+   "imposterWord": "Bahay na Bato",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-018",
+   "mainWord": "Sipa",
+   "imposterWord": "Patintero",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-019",
+   "mainWord": "Tumbang Preso",
+   "imposterWord": "Piko",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-020",
+   "mainWord": "Mano Po",
+   "imposterWord": "Beso-Beso",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-021",
+   "mainWord": "Kuya",
+   "imposterWord": "Ate",
+   "categoryId": "filipino",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "filipino-022",
+   "mainWord": "Lola",
+   "imposterWord": "Tita",
+   "categoryId": "filipino",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "filipino-023",
+   "mainWord": "Pasalubong",
+   "imposterWord": "Balikbayan Box",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-024",
+   "mainWord": "Kwek-Kwek",
+   "imposterWord": "Fishball",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-001",
+   "mainWord": "Marites",
+   "imposterWord": "Chismosa",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-002",
+   "mainWord": "Charot",
+   "imposterWord": "Joke Lang",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-003",
+   "mainWord": "Sana All",
+   "imposterWord": "Edi Wow",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-004",
+   "mainWord": "Lodi",
+   "imposterWord": "Werpa",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-005",
+   "mainWord": "Petmalu",
+   "imposterWord": "Malupet",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-006",
+   "mainWord": "Bes",
+   "imposterWord": "Mars",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-007",
+   "mainWord": "Gigil",
+   "imposterWord": "Kilig",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-008",
+   "mainWord": "Ghosting",
+   "imposterWord": "Seenzone",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-009",
+   "mainWord": "Tito of Manila",
+   "imposterWord": "Tita of Manila",
+   "categoryId": "memes",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "memes-010",
+   "mainWord": "Rizz",
+   "imposterWord": "Aura",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-011",
+   "mainWord": "6-7",
+   "imposterWord": "Skibidi",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-012",
+   "mainWord": "What Haffen Vela",
+   "imposterWord": "Mahiya Naman Kayo",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-013",
+   "mainWord": "Okay Na 'To",
+   "imposterWord": "Pwede Na 'Yan",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-014",
+   "mainWord": "Bigla Kang Sumakses",
+   "imposterWord": "Glow Up",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-015",
+   "mainWord": "Organic Encounter",
+   "imposterWord": "Meet-Cute",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-016",
+   "mainWord": "Walang Kanin",
+   "imposterWord": "Unli Rice",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-017",
+   "mainWord": "OA",
+   "imposterWord": "Pabebe",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-018",
+   "mainWord": "Multo",
+   "imposterWord": "Mundo",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-019",
+   "mainWord": "Crashing Out",
+   "imposterWord": "Locking In",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-020",
+   "mainWord": "Delulu",
+   "imposterWord": "Assumera",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-021",
+   "mainWord": "Pak Ganern",
+   "imposterWord": "Bongga",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-022",
+   "mainWord": "Jejemon",
+   "imposterWord": "Conyo",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-023",
+   "mainWord": "Mema",
+   "imposterWord": "Epal",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-024",
+   "mainWord": "Hugot",
+   "imposterWord": "Banat",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-025",
+   "mainWord": "Sabaw",
+   "imposterWord": "Lutang",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-026",
+   "mainWord": "Kanal Humor",
+   "imposterWord": "Dark Humor",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-027",
+   "mainWord": "Petsa de Peligro",
+   "imposterWord": "Sweldo",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-028",
+   "mainWord": "Ninong",
+   "imposterWord": "Ninang",
+   "categoryId": "memes",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "memes-029",
+   "mainWord": "Shookt",
+   "imposterWord": "Nganga",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-030",
+   "mainWord": "Clock It",
+   "imposterWord": "Slay",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-031",
+   "mainWord": "Beshie",
+   "imposterWord": "Bestie",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-032",
+   "mainWord": "Accla",
+   "imposterWord": "Mhie",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-033",
+   "mainWord": "Lowkey",
+   "imposterWord": "Highkey",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-034",
+   "mainWord": "Tropa",
+   "imposterWord": "Barkada",
+   "categoryId": "memes",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "memes-035",
+   "mainWord": "Ayuda",
+   "imposterWord": "Balato",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "memes-036",
+   "mainWord": "Kape Muna",
+   "imposterWord": "Tulog Muna",
+   "categoryId": "memes",
+   "difficulty": "NORMAL"
+  },
+  {
    "id": "mixed-001",
    "mainWord": "Birthday",
    "imposterWord": "Anniversary",
@@ -992,6 +2256,90 @@
    "imposterWord": "Engagement",
    "categoryId": "mixed",
    "difficulty": "HARD"
+  },
+  {
+   "id": "mixed-011",
+   "mainWord": "Angel",
+   "imposterWord": "Fairy",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-012",
+   "mainWord": "Superhero",
+   "imposterWord": "Villain",
+   "categoryId": "mixed",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "mixed-013",
+   "mainWord": "Diamond",
+   "imposterWord": "Pearl",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-014",
+   "mainWord": "Crown",
+   "imposterWord": "Tiara",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-015",
+   "mainWord": "Treasure",
+   "imposterWord": "Lottery",
+   "categoryId": "mixed",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "mixed-016",
+   "mainWord": "Mask",
+   "imposterWord": "Costume",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-017",
+   "mainWord": "Alien",
+   "imposterWord": "Astronaut",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-018",
+   "mainWord": "Mermaid",
+   "imposterWord": "Dolphin",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-019",
+   "mainWord": "Secret",
+   "imposterWord": "Lie",
+   "categoryId": "mixed",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "mixed-020",
+   "mainWord": "Gift",
+   "imposterWord": "Surprise",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-021",
+   "mainWord": "Wish",
+   "imposterWord": "Prayer",
+   "categoryId": "mixed",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "mixed-022",
+   "mainWord": "Bomb",
+   "imposterWord": "Fireworks",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
   }
  ]
 }

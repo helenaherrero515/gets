@@ -57,9 +57,25 @@ class GameViewModel(
         _reaction.value = null
     }
 
-    /** Restores a game interrupted by an accidental close. Revealed cards come back hidden. */
-    fun resumeSavedGame() = viewModelScope.launch {
-        if (_session.value == null) _session.value = activeGame.load()
+    private val _savedGame = MutableStateFlow<GameSession?>(null)
+
+    /** A game interrupted by an accidental close, offered on Home as Resume / Discard (issue #4). */
+    val savedGame: StateFlow<GameSession?> = _savedGame.asStateFlow()
+
+    init {
+        viewModelScope.launch { if (_session.value == null) _savedGame.value = activeGame.load() }
+    }
+
+    /** Continues the saved game. Revealed cards come back hidden, on the hand-off screen. */
+    fun resumeSavedGame() {
+        val saved = _savedGame.value ?: return
+        _savedGame.value = null
+        _session.value = saved
+    }
+
+    fun discardSavedGame() {
+        _savedGame.value = null
+        viewModelScope.launch { activeGame.clear() }
     }
 
     /** Returns false (and starts nothing) if no word pair matches [settings]. */

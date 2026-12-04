@@ -25,6 +25,10 @@ class WordPairSelectorTest {
         assertEquals(listOf(animals), WordPairSelector.eligible(all, settings))
     }
 
+    @Test fun `my words uses only custom pairs from any category`() {
+        assertEquals(listOf(customFood), WordPairSelector.eligible(all, GameSettings(customOnly = true, includeCustomWords = false)))
+    }
+
     @Test fun `random category uses every category`() {
         assertEquals(3, WordPairSelector.eligible(all, GameSettings(categoryId = null)).size)
     }

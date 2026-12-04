@@ -14,6 +14,7 @@ object WordPairSelector {
      */
     fun eligible(all: List<WordPair>, settings: GameSettings): List<WordPair> {
         val pool = all.filter { pair ->
+            if (settings.customOnly) return@filter pair.isCustom
             (settings.categoryId == null || pair.categoryId == settings.categoryId) &&
                 (settings.includeCustomWords || !pair.isCustom)
         }

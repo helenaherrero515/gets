@@ -1,27 +1,189 @@
 package com.imposter.party.ui.discussion
 
+import android.os.SystemClock
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imposter.party.domain.game.GameEngine
 import com.imposter.party.domain.game.GamePhase
-import com.imposter.party.ui.components.PlaceholderScreen
+import com.imposter.party.domain.models.GameSettings
+import com.imposter.party.ui.components.CircleIconButton
+import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.components.Pill
+import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
+import com.imposter.party.ui.components.SegmentedControl
 import com.imposter.party.ui.game.GameViewModel
+import com.imposter.party.ui.theme.Accent
+import com.imposter.party.ui.theme.Card
+import com.imposter.party.ui.theme.Primary
+import com.imposter.party.ui.theme.SurfaceRaised
+import com.imposter.party.ui.theme.TextMuted
+import com.imposter.party.ui.theme.Track
+import com.imposter.party.ui.theme.Warning
+import kotlinx.coroutines.delay
 
-// TODO(Phase 4): styled clue order list, optional timer (start/pause/reset).
+/** Discussion (issue #8). No mockup; built from docs/design-system.md like the Vote screen. */
 @Composable
-fun DiscussionScreen(game: GameViewModel) {
+fun DiscussionScreen(game: GameViewModel, hapticsEnabled: Boolean) {
     val session by game.session.collectAsStateWithLifecycle()
     val s = session ?: return
     val phase = s.phase as? GamePhase.Discussion ?: return
-    PlaceholderScreen(
-        title = "Discussion — round ${phase.round}",
-        phase = "Phase 4 — Discussion and Voting",
-        description = "Give one clue each, in order. Don't say your word.",
+    val order = GameEngine.speakingOrder(s, phase.round)
+    val indexOf = s.players.withIndex().associate { (i, p) -> p.id to i }
+
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Pill("Round ${phase.round} · Clues")
+                Spacer(Modifier.weight(1f))
+                Text("${order.size} players in", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("One clue each, in order", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Don't say the word.", style = MaterialTheme.typography.headlineLarge)
+            }
+
+            ClueTimer(key = phase.round, default = s.settings.timerSeconds, hapticsEnabled = hapticsEnabled)
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                order.forEachIndexed { i, p ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Card).padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = TextMuted, modifier = Modifier.size(width = 22.dp, height = 24.dp))
+                        PlayerAvatar(p.name, indexOf.getValue(p.id))
+                        Text(p.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        if (i == 0) Pill("Starts")
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        PrimaryButton("Start voting", onClick = game::startVoting)
+    }
+}
+
+/**
+ * Optional clue timer: Off / 30 / 45 / 60 / 90 s. Counts against the elapsed-realtime clock, so it
+ * keeps time through rotation and backgrounding. Cues with a haptic at zero (if haptics are on).
+ */
+@Composable
+private fun ClueTimer(key: Int, default: Int?, hapticsEnabled: Boolean) {
+    val options = GameSettings.TIMER_OPTIONS
+    var selected by rememberSaveable(key) { mutableIntStateOf(options.indexOf(default).coerceAtLeast(0)) }
+    val total = (options[selected] ?: 0) * 1000L
+    var running by rememberSaveable(key) { mutableStateOf(false) }
+    var remaining by rememberSaveable(key) { mutableLongStateOf(total) }
+    var endsAt by rememberSaveable(key) { mutableLongStateOf(0L) }
+    val haptics = LocalHapticFeedback.current
+
+    LaunchedEffect(running, endsAt) {
+        while (running) {
+            remaining = (endsAt - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+            if (remaining == 0L) {
+                running = false
+                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            delay(200)
+        }
+    }
+
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        GameEngine.speakingOrder(s, phase.round).forEachIndexed { i, p -> Text("${i + 1}. ${p.name}") }
-        PrimaryButton("Start voting", game::startVoting)
+        SegmentedControl(
+            options = listOf("Off", "30s", "45s", "60s", "90s"),
+            selectedIndex = selected,
+            onSelect = {
+                selected = it
+                running = false
+                remaining = (options[it] ?: 0) * 1000L
+            },
+        )
+        if (total > 0) {
+            val seconds = ((remaining + 999) / 1000).toInt()
+            val warn = seconds <= 10
+            Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val w = 12.dp.toPx()
+                    val arc = Size(size.width - w, size.height - w)
+                    val topLeft = Offset(w / 2, w / 2)
+                    drawArc(Track, -90f, 360f, false, topLeft, arc, style = Stroke(w))
+                    drawArc(if (warn) Warning else Accent, -90f, 360f * remaining / total, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round))
+                }
+                Text(
+                    "%d:%02d".format(seconds / 60, seconds % 60),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = if (warn) Warning else MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$seconds seconds left" },
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                CircleIconButton(ImposterIcons.Reset, "Reset timer", {
+                    running = false
+                    remaining = total
+                }, container = SurfaceRaised, size = 52.dp)
+                CircleIconButton(
+                    if (running) ImposterIcons.Pause else ImposterIcons.Play,
+                    if (running) "Pause timer" else "Start timer",
+                    {
+                        if (running) {
+                            running = false
+                        } else if (remaining > 0) {
+                            endsAt = SystemClock.elapsedRealtime() + remaining
+                            running = true
+                        }
+                    },
+                    container = Primary,
+                    size = 52.dp,
+                    enabled = running || remaining > 0,
+                )
+            }
+        } else {
+            Text("No timer. Take as long as you need.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+        }
     }
 }

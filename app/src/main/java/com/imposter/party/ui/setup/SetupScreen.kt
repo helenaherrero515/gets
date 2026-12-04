@@ -1,19 +1,281 @@
 package com.imposter.party.ui.setup
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.imposter.party.domain.game.SetupError
+import com.imposter.party.domain.models.Difficulty
+import com.imposter.party.domain.models.GameSettings
+import com.imposter.party.ui.components.ChoiceChip
+import com.imposter.party.ui.components.CircleIconButton
+import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
-import com.imposter.party.ui.components.SecondaryButton
-import com.imposter.party.ui.components.PlaceholderScreen
+import com.imposter.party.ui.components.SegmentedControl
+import com.imposter.party.ui.mascot.Sus
+import com.imposter.party.ui.mascot.SusMood
+import com.imposter.party.ui.theme.Accent
+import com.imposter.party.ui.theme.Border
+import com.imposter.party.ui.theme.Card
+import com.imposter.party.ui.theme.Danger
+import com.imposter.party.ui.theme.InputFill
+import com.imposter.party.ui.theme.NavInactive
+import com.imposter.party.ui.theme.Primary
+import com.imposter.party.ui.theme.SurfaceRaised
+import com.imposter.party.ui.theme.TextMuted
+import com.imposter.party.ui.theme.TextPrimary
+import com.imposter.party.ui.theme.Track
 
-// TODO(Phase 2): player list (add/edit/remove, 3–20), imposter count, live SetupValidator errors.
+/** Game setup (issues #2, #3). Mockup: docs/design/mockups/Setup.dc.html. */
 @Composable
-fun SetupScreen(onNext: () -> Unit, onBack: () -> Unit) {
-    PlaceholderScreen(
-        title = "Player Setup",
-        phase = "Phase 2 — Home and Player Setup",
-        description = "Add 3–20 players, choose the number of imposters, and see the rules summary.",
+fun SetupScreen(
+    onBack: () -> Unit,
+    onDeal: (players: List<String>, settings: GameSettings) -> Unit,
+    vm: SetupViewModel = viewModel(factory = SetupViewModel.Factory),
+) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val form = state.form
+
+    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircleIconButton(ImposterIcons.Back, "Back", onBack)
+                Text("Game setup", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                Sus(mood = SusMood.SUS, size = 44.dp)
+            }
+
+            Players(state, vm)
+            ImposterStepper(form.imposters, form.players.size, state.maxImposters, vm::changeImposters)
+            WordSourcePicker(state, vm)
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTitle("Difficulty")
+                val levels = Difficulty.entries
+                SegmentedControl(
+                    options = listOf("Easy", "Normal", "Hard"),
+                    selectedIndex = levels.indexOf(form.difficulty),
+                    onSelect = { vm.selectDifficulty(levels[it]) },
+                )
+            }
+        }
+
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            blockingReason(state)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = TextMuted, modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+            PrimaryButton(
+                "Deal the cards",
+                onClick = { vm.confirm()?.let { (players, settings) -> onDeal(players, settings) } },
+                enabled = state.canStart,
+                trailingIcon = ImposterIcons.ArrowRight,
+            )
+        }
+    }
+}
+
+private fun blockingReason(state: SetupUiState): String? {
+    state.errors.firstOrNull()?.let { e ->
+        return when (e) {
+            is SetupError.TooFewPlayers -> "Add at least ${e.min} players"
+            is SetupError.TooManyPlayers -> "${e.max} players max"
+            SetupError.BlankName -> "Every player needs a name"
+            is SetupError.DuplicateName -> "Two players are called ${e.name}"
+            is SetupError.InvalidImposterCount -> "Up to ${e.max} imposters for this many players"
+            is SetupError.InvalidTimer -> "Pick a timer of 30, 45, 60 or 90 seconds"
+        }
+    }
+    if (state.matchingPairs == 0) return "No words match. Pick another category or difficulty"
+    return null
+}
+
+@Composable
+private fun SectionTitle(text: String, modifier: Modifier = Modifier) =
+    Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Players(state: SetupUiState, vm: SetupViewModel) {
+    val form = state.form
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            SectionTitle("Players", Modifier.weight(1f))
+            Text("${form.players.size} of 20", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+        }
+        if (form.players.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                form.players.forEachIndexed { i, name ->
+                    PlayerChip(
+                        name = name,
+                        index = i,
+                        editing = form.editingIndex == i,
+                        onEdit = { vm.startEditing(i) },
+                        onRemove = { vm.removePlayer(i) },
+                    )
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val editing = form.editingIndex != null
+            BasicTextField(
+                value = form.nameInput,
+                onValueChange = vm::onNameInput,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
+                cursorBrush = SolidColor(Accent),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { vm.submitName() }),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(52.dp)
+                    .semantics { contentDescription = if (editing) "Rename player" else "New player name" },
+                decorationBox = { inner ->
+                    Box(
+                        Modifier.fillMaxSize().clip(CircleShape).background(InputFill)
+                            .border(2.dp, if (state.inputError != null) Danger else Border, CircleShape)
+                            .padding(horizontal = 20.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (form.nameInput.isEmpty()) {
+                            Text(if (editing) "Rename player" else "Add a player name", style = MaterialTheme.typography.bodyLarge, color = NavInactive)
+                        }
+                        inner()
+                    }
+                },
+            )
+            if (editing) CircleIconButton(ImposterIcons.Close, "Cancel rename", vm::cancelEditing, container = SurfaceRaised, size = 52.dp)
+            CircleIconButton(
+                if (editing) ImposterIcons.Check else ImposterIcons.Plus,
+                if (editing) "Save name" else "Add player",
+                vm::submitName,
+                container = SurfaceRaised,
+                size = 52.dp,
+                enabled = form.nameInput.isNotBlank() && state.inputError == null,
+            )
+        }
+        state.inputError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Danger) }
+    }
+}
+
+@Composable
+private fun PlayerChip(name: String, index: Int, editing: Boolean, onEdit: () -> Unit, onRemove: () -> Unit) {
+    Row(
+        Modifier
+            .clip(CircleShape)
+            .background(Card)
+            .border(2.dp, if (editing) Accent else Card, CircleShape)
+            .padding(start = 5.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PrimaryButton("Next: Words", onNext)
-        SecondaryButton("Back", onBack)
+        Row(
+            Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Rename $name", onClick = onEdit),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PlayerAvatar(name, index, size = 32.dp)
+            Text(name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(max = 140.dp), maxLines = 1)
+        }
+        CircleIconButton(ImposterIcons.Close, "Remove $name", onRemove, container = Card, tint = NavInactive, size = 36.dp)
+    }
+}
+
+@Composable
+private fun ImposterStepper(imposters: Int, players: Int, max: Int, onChange: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            SectionTitle("Imposters")
+            val civilians = (players - imposters).coerceAtLeast(0)
+            Text("$imposters vs $civilians civilians · max $max", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+        }
+        CircleIconButton(ImposterIcons.Minus, "Fewer imposters", { onChange(-1) }, container = SurfaceRaised, enabled = imposters > 1)
+        Text("$imposters", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.widthIn(min = 28.dp))
+        CircleIconButton(ImposterIcons.Plus, "More imposters", { onChange(+1) }, container = Primary, enabled = imposters < max)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WordSourcePicker(state: SetupUiState, vm: SetupViewModel) {
+    val form = state.form
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            SectionTitle("Category", Modifier.weight(1f))
+            Text("${state.matchingPairs} words", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChoiceChip("Random", form.source == WordSource.Random, { vm.selectSource(WordSource.Random) })
+            state.categories.filter { !it.isCustom }.forEach { c ->
+                val source = WordSource.InCategory(c.id)
+                ChoiceChip(c.name, form.source == source, { vm.selectSource(source) })
+            }
+            state.categories.filter { it.isCustom }.forEach { c ->
+                val source = WordSource.InCategory(c.id)
+                ChoiceChip(c.name, form.source == source, { vm.selectSource(source) })
+            }
+            ChoiceChip("My words", form.source == WordSource.MyWords, { vm.selectSource(WordSource.MyWords) })
+        }
+        if (form.source != WordSource.MyWords) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Track)
+                    .clickable(role = Role.Switch) { vm.setIncludeCustomWords(!form.includeCustomWords) }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Include my words", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Spacer(Modifier.size(8.dp))
+                Switch(
+                    checked = form.includeCustomWords,
+                    onCheckedChange = null,
+                    colors = SwitchDefaults.colors(checkedTrackColor = Primary, uncheckedTrackColor = SurfaceRaised, uncheckedBorderColor = Border),
+                )
+            }
+        }
     }
 }

@@ -10,6 +10,8 @@ data class GameSettings(
     val categoryId: String? = null,
     val difficulty: Difficulty = Difficulty.NORMAL,
     val includeCustomWords: Boolean = true,
+    /** "My words": only custom pairs, from any category. */
+    val customOnly: Boolean = false,
     /** null = timer off. */
     val timerSeconds: Int? = null,
     val scoreTracking: Boolean = true,

@@ -119,6 +119,36 @@ class GameEngineTest {
         assertEquals(Team.CIVILIANS, (s.phase as GamePhase.Finished).result.winner)
     }
 
+    @Test fun `with two imposters a wrong final guess keeps the game going, then civilians win`() {
+        val s0 = newGame(7, GameSettings(imposterCount = 2)).throughCards()
+        val (first, second) = s0.idsWith(Role.IMPOSTER)
+        val civilian = s0.idsWith(Role.CIVILIAN).first()
+
+        var s = GameEngine.continueAfterReveal(s0.everyoneVotes(first, civilian))
+        assertEquals(GamePhase.FinalGuess(first, 1), s.phase)
+        s = GameEngine.submitFinalGuess(s, "orchard") // the clue, not the main word
+        assertEquals(GamePhase.Discussion(2), s.phase)
+        assertFalse(s.finalGuesses.single().correct)
+
+        s = GameEngine.continueAfterReveal(s.everyoneVotes(second, civilian))
+        s = GameEngine.submitFinalGuess(s, "pear")
+        val result = (s.phase as GamePhase.Finished).result
+        assertEquals(Team.CIVILIANS, result.winner)
+        assertEquals(listOf(first, second), result.eliminatedPlayerIds)
+    }
+
+    @Test fun `a correct guess by the second imposter wins and earns the bonus`() {
+        val s0 = newGame(7, GameSettings(imposterCount = 2)).throughCards()
+        val (first, second) = s0.idsWith(Role.IMPOSTER)
+        val civilian = s0.idsWith(Role.CIVILIAN).first()
+        var s = GameEngine.submitFinalGuess(GameEngine.continueAfterReveal(s0.everyoneVotes(first, civilian)), "nope")
+        s = GameEngine.submitFinalGuess(GameEngine.continueAfterReveal(s.everyoneVotes(second, civilian)), " APPLE  ")
+        val result = (s.phase as GamePhase.Finished).result
+        assertEquals(Team.IMPOSTERS, result.winner)
+        assertEquals(5 + 2, result.pointsEarned[second])
+        assertEquals(5, result.pointsEarned[first])
+    }
+
     @Test fun `imposters win at parity`() {
         // 3 players, 1 imposter: eliminating a civilian leaves 1 v 1.
         val s0 = newGame(3).throughCards()

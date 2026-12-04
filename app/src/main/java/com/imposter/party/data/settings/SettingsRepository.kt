@@ -41,6 +41,7 @@ class SettingsRepository(context: Context) {
         val SCORE_TRACKING = booleanPreferencesKey("default_score_tracking")
         val FINAL_GUESS = booleanPreferencesKey("default_final_guess")
         val SEEDED_WORDS_VERSION = intPreferencesKey("seeded_words_version")
+        val LAST_PLAYERS = stringPreferencesKey("last_players") // newline-separated
     }
 
     val settings: Flow<AppSettings> = store.data.map { it.toAppSettings() }
@@ -77,6 +78,14 @@ class SettingsRepository(context: Context) {
                 finalGuessEnabled = this[Keys.FINAL_GUESS] ?: d.finalGuessEnabled,
             ),
         )
+    }
+
+    /** Player names from the last game, so setup starts where the group left off. */
+    suspend fun lastPlayers(): List<String> =
+        store.data.first()[Keys.LAST_PLAYERS]?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
+
+    suspend fun setLastPlayers(names: List<String>) {
+        store.edit { it[Keys.LAST_PLAYERS] = names.joinToString("\n") { n -> n.replace('\n', ' ') } }
     }
 
     suspend fun seededWordsVersion(): Int = store.data.first()[Keys.SEEDED_WORDS_VERSION] ?: 0

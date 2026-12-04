@@ -6,8 +6,8 @@ unit-tested on the JVM with no emulator and no Android framework.
 
 ```text
 ┌──────────────────────────── ui/ (Compose + ViewModels) ───────────────────────────┐
-│ home · setup · categories · cards · discussion · voting · results · scoreboard   │
-│ words · settings · theme · components                                            │
+│ home · setup · cards · discussion · voting · finalguess · results · scoreboard   │
+│ words · settings · theme · components · mascot · memes · game                    │
 └───────────────┬───────────────────────────────────────────────┬──────────────────┘
                 │ calls                                          │ observes Flows
 ┌───────────────▼────────────── domain/ (pure Kotlin) ──────────┐ │
@@ -67,13 +67,13 @@ Phases (`domain/game/GamePhase.kt`):
 | `Discussion(round)` | `ui/discussion` | No |
 | `Voting(round, votes)` | `ui/voting` | No; individual votes never shown |
 | `VoteReveal(round)` | `ui/voting` | Tally and eliminated player's role |
-| `FinalGuess(imposterId)` | `ui/results` (Final Guess) | No |
+| `FinalGuess(imposterId)` | `ui/finalguess` | No |
 | `Finished(result)` | `ui/results` | Yes — both words and all roles |
 
 ## Data flow
 
-1. **Setup** — `ui/setup` and `ui/categories` build a player list and
-   `GameSettings`. `SetupValidator` reports problems before Start is enabled.
+1. **Setup**: `ui/setup` (`SetupViewModel`) builds the player list and
+   `GameSettings`, including the category and difficulty. `SetupValidator` reports problems before Start is enabled.
 2. **Start** — `GameViewModel` loads eligible pairs from `WordRepository` and
    recently used pair IDs, then calls `GameEngine.createGameSession(...)`.
 3. **Play** — each user action calls one engine function; the new session is
@@ -120,5 +120,5 @@ com.imposter.party
     ├── mascot/              Sus ImageVector with mood (SUS/HAPPY/SHOCK/WINK) and body colour
     ├── game/                GameViewModel — holds the session for all play screens
     ├── memes/               MemePicker, captions, MemeDialog ("MALI!" reactions)
-    └── home/ setup/ categories/ cards/ discussion/ voting/ results/ scoreboard/ words/ settings/
+    └── home/ setup/ cards/ discussion/ voting/ finalguess/ results/ scoreboard/ words/ settings/
 ```

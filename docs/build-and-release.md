@@ -7,11 +7,20 @@
 | JDK | 17 or newer (Android Studio's bundled JBR works) |
 | Gradle | see `gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin, Kotlin, libraries | see `gradle/libs.versions.toml` |
-| compileSdk / targetSdk | 35 |
+| compileSdk | 37.2 (Compose 1.13 needs 37.1+) |
+| targetSdk | 37 |
 | minSdk | 26 (Android 8.0) |
 
-Bump versions only in `libs.versions.toml`. Keep Kotlin, KSP and the Compose
-compiler plugin on matching versions.
+Bump versions only in `libs.versions.toml`. AGP 9 compiles Kotlin itself
+(built-in Kotlin), so there is no `kotlin-android` plugin or `kotlinOptions`
+block. The `kotlin` version sets the Kotlin Gradle plugin and the Compose and
+serialization compiler plugins.
+
+SDK packages from the command line (the `android` CLI replaces `sdkmanager`):
+
+```sh
+android sdk install platforms/android-37.2 build-tools/37.0.0 platform-tools
+```
 
 ## Common commands
 
@@ -20,6 +29,7 @@ compiler plugin on matching versions.
 ./gradlew test                     # JVM unit tests
 ./gradlew connectedAndroidTest     # device tests (emulator/device attached)
 ./gradlew lint                     # Android lint
+./gradlew assembleDebug -Pimposter.allowScreenshots=true   # debug APK without FLAG_SECURE, for UI screenshots
 ./gradlew assembleRelease          # signed release APK (needs keystore, below)
 ```
 

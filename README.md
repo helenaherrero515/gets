@@ -11,16 +11,17 @@ work out the word.
 
 ## Status
 
-Version 1.0 is in development. **The docs reflect Revision 1** (the imposter
-knows their role and gets a clue word, plus the new design system). The code
-still uses the original decoy-word rules and theme until it is updated. The repository currently contains the
-documentation, the Android project skeleton, the pure-Kotlin game engine with
-unit tests, the local data layer, and navigation with placeholder screens.
-A sample 5-player game is already playable end to end (Play → Next →
-Start sample game); setup, styling and the remaining screens are placeholders.
-The built-in word list has 326 pairs in 14 categories, including Pinoy Memes &
-Internet Humor. Wrong votes and wrong guesses trigger [meme reactions](docs/memes.md). See the [roadmap](docs/implementation-plan.md#14-development-roadmap)
-for what remains.
+Version 1.0 is in development, following [Revision 1](docs/implementation-plan.md#19-revision-1-2026-12-05)
+(the imposter knows their role and gets a clue word, plus the new design system).
+
+Done: the clue-word engine (31 unit tests), 326 main/clue word pairs in 14
+categories, the design system (bundled Nunito, the Sus mascot), and the full
+play loop. That covers Game setup, Pass the Phone, the Secret Card (one
+composable for both roles), Discussion with a timer, Private Vote, ties,
+Final Guess, the "MALI!" meme reactions, and resuming an interrupted game.
+Still to do: Results styling, Scoreboard/History, Word Vault, Settings,
+bottom navigation, and release signing. See the
+[v1.0 issues](https://github.com/helenaherrero515/larolaro/milestone/1).
 
 ## Documentation
 
@@ -60,13 +61,15 @@ tools/build_word_pairs.py             Source of the built-in word list; regenera
 
 ## Getting started
 
-Requirements: Android Studio (latest stable), JDK 17+, Android SDK 35.
+Requirements: Android Studio (latest stable) or JDK 17+, plus the Android SDK platform 37.2.
 
-1. Open the repository root in Android Studio and let Gradle sync.
-   (The wrapper JAR is not committed yet; Android Studio uses
-   `gradle/wrapper/gradle-wrapper.properties`. To generate it from a CLI with
-   Gradle installed: `gradle wrapper`.)
+1. Open the repository root in Android Studio and let Gradle sync, or use the
+   committed wrapper from a terminal.
 2. Run the `app` configuration on a device or emulator (API 26+).
-3. Run unit tests: `./gradlew test`.
+3. Unit tests: `./gradlew test`. Device tests: `./gradlew connectedDebugAndroidTest`.
+
+UI review screenshots: `FLAG_SECURE` blocks screenshots, so build a debug APK
+with `./gradlew assembleDebug -Pimposter.allowScreenshots=true`. Release builds
+ignore this.
 
 Building a signed APK is described in [build-and-release.md](docs/build-and-release.md).

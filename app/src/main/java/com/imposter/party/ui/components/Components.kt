@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.imposter.party.ui.theme.AvatarColors
 import com.imposter.party.ui.theme.Border
@@ -85,7 +86,7 @@ private fun PillButton(
             }
             .clickable(interaction, ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp)
-            .offset(y = if (pressed && pressableEdge) 1.dp else 0.dp),
+            .offset { IntOffset(0, if (pressed && pressableEdge) 1.dp.roundToPx() else 0) },
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

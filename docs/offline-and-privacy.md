@@ -27,7 +27,7 @@ from others is what protects the game.
 
 | Rule | Enforced by |
 | --- | --- |
-| Screenshots / screen recording / recents thumbnail blocked | `FLAG_SECURE` is required on the card and vote screens (Revision 1). `MainActivity` currently sets it for the whole app, which covers that |
+| Screenshots / screen recording / recents thumbnail blocked | `FLAG_SECURE` is required on the card and vote screens (Revision 1). `MainActivity` sets it for the whole app, which covers that (only a debug build made with `-Pimposter.allowScreenshots=true` skips it) |
 | Card hidden when the app goes to background | Card screen observes lifecycle `ON_STOP` and calls `GameEngine.hideCurrentCard` (keeps the player's turn, re-hides the word) |
 | Card hidden before the next player's turn | `GameEngine.hideCard` sets `isRevealed = false` before advancing the index |
 | Civilian and imposter cards look identical from a distance | One `SecretCard` composable for both roles; only the text differs (the imposter card says "Imposter"). No role-dependent size, colour, mascot, animation, sound or haptic |
@@ -47,3 +47,25 @@ To survive an accidental close, the in-progress `GameSession` (which includes
 the secret words) is stored as JSON in Room. It never leaves the device
 (`allowBackup="false"`), and it is deleted when the game finishes or is
 abandoned. On resume during card distribution, the current card starts hidden.
+
+## Audit log
+
+### 2026-12-05: issue #7, debug build on emulators (Android 17 / API 37 and Android 8.0 / API 26)
+
+| Check | Result |
+| --- | --- |
+| Screenshot of a revealed card (`adb screencap`) | Black frame: blocked by `FLAG_SECURE` |
+| Recents / app switcher with a card revealed | Black frame |
+| Home button with a card revealed, then reopen | Card hidden; same player's turn, on the hand-off screen |
+| Screen lock (`KEYCODE_SLEEP`) with a card revealed, then unlock | Card hidden |
+| Force-close mid-game, reopen | Home offers Resume / Discard; resume lands on the hand-off with the card hidden |
+| Reveal state before the next player | "Hide & pass" hides the card before the next name is shown |
+| Secrets in the app's logcat (`--pid`, all words, clues, "Imposter") | None; the only matches were the package name |
+| `Log`/`println` calls in `app/src/main` | None |
+| Merged manifest permissions | No `INTERNET` or `ACCESS_NETWORK_STATE` |
+| Civilian vs imposter card | Same `SecretCard`, identical bounds (instrumented `SecretCardTest`), same mascot and haptic. The tip box is fixed at two lines for both |
+| Individual votes | Never shown; the tally appears only after the last vote |
+
+Not covered on an emulator: an incoming phone call. That also triggers
+`ON_STOP`, the same path as the Home button. Debug builds built with
+`-Pimposter.allowScreenshots=true` skip `FLAG_SECURE`; release builds never do.

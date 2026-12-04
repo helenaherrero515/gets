@@ -8,6 +8,9 @@
 | Room DAOs, repositories, seeding | AndroidX Test + Room in-memory DB | `app/src/androidTest/` | Device/emulator (`./gradlew connectedAndroidTest`) |
 | Screens and flows | Compose UI testing | `app/src/androidTest/` | Device/emulator |
 
+Current state: 31 JVM unit tests, plus `SecretCardTest` (civilian and imposter
+cards have identical bounds; long words stay on the card) on the emulator.
+
 Domain code takes a `kotlin.random.Random` parameter so tests pass a seeded
 instance and get deterministic shuffles.
 

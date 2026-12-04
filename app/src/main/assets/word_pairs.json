@@ -1,0 +1,997 @@
+{
+ "version": 1,
+ "categories": [
+  {
+   "id": "food",
+   "name": "Food"
+  },
+  {
+   "id": "animals",
+   "name": "Animals"
+  },
+  {
+   "id": "places",
+   "name": "Places"
+  },
+  {
+   "id": "technology",
+   "name": "Technology"
+  },
+  {
+   "id": "sports",
+   "name": "Sports"
+  },
+  {
+   "id": "entertainment",
+   "name": "Movies and Entertainment"
+  },
+  {
+   "id": "household",
+   "name": "Household Objects"
+  },
+  {
+   "id": "professions",
+   "name": "Professions"
+  },
+  {
+   "id": "transportation",
+   "name": "Transportation"
+  },
+  {
+   "id": "school",
+   "name": "School and Education"
+  },
+  {
+   "id": "nature",
+   "name": "Nature"
+  },
+  {
+   "id": "filipino",
+   "name": "Filipino Culture"
+  },
+  {
+   "id": "mixed",
+   "name": "Random Mixed Words"
+  }
+ ],
+ "pairs": [
+  {
+   "id": "food-001",
+   "mainWord": "Apple",
+   "imposterWord": "Orange",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-002",
+   "mainWord": "Pizza",
+   "imposterWord": "Burger",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-003",
+   "mainWord": "Coffee",
+   "imposterWord": "Tea",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-004",
+   "mainWord": "Ice Cream",
+   "imposterWord": "Frozen Yogurt",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-005",
+   "mainWord": "Pancake",
+   "imposterWord": "Waffle",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-006",
+   "mainWord": "Sushi",
+   "imposterWord": "Sashimi",
+   "categoryId": "food",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "food-007",
+   "mainWord": "Noodles",
+   "imposterWord": "Spaghetti",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-008",
+   "mainWord": "Bread",
+   "imposterWord": "Cake",
+   "categoryId": "food",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "food-009",
+   "mainWord": "Jollibee",
+   "imposterWord": "McDonald's",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-010",
+   "mainWord": "Chocolate",
+   "imposterWord": "Caramel",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "food-011",
+   "mainWord": "Honey",
+   "imposterWord": "Syrup",
+   "categoryId": "food",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "food-012",
+   "mainWord": "Fried Chicken",
+   "imposterWord": "Chicken Nuggets",
+   "categoryId": "food",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-001",
+   "mainWord": "Lion",
+   "imposterWord": "Tiger",
+   "categoryId": "animals",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "animals-002",
+   "mainWord": "Cat",
+   "imposterWord": "Dog",
+   "categoryId": "animals",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "animals-003",
+   "mainWord": "Dolphin",
+   "imposterWord": "Shark",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-004",
+   "mainWord": "Eagle",
+   "imposterWord": "Hawk",
+   "categoryId": "animals",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "animals-005",
+   "mainWord": "Frog",
+   "imposterWord": "Toad",
+   "categoryId": "animals",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "animals-006",
+   "mainWord": "Horse",
+   "imposterWord": "Donkey",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-007",
+   "mainWord": "Butterfly",
+   "imposterWord": "Moth",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "animals-008",
+   "mainWord": "Crocodile",
+   "imposterWord": "Alligator",
+   "categoryId": "animals",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "animals-009",
+   "mainWord": "Chicken",
+   "imposterWord": "Duck",
+   "categoryId": "animals",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "animals-010",
+   "mainWord": "Rabbit",
+   "imposterWord": "Hamster",
+   "categoryId": "animals",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-001",
+   "mainWord": "Beach",
+   "imposterWord": "Island",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-002",
+   "mainWord": "Hospital",
+   "imposterWord": "Clinic",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-003",
+   "mainWord": "Library",
+   "imposterWord": "Bookstore",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-004",
+   "mainWord": "Airport",
+   "imposterWord": "Train Station",
+   "categoryId": "places",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "places-005",
+   "mainWord": "Mall",
+   "imposterWord": "Market",
+   "categoryId": "places",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "places-006",
+   "mainWord": "Church",
+   "imposterWord": "Temple",
+   "categoryId": "places",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "places-007",
+   "mainWord": "Park",
+   "imposterWord": "Garden",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-008",
+   "mainWord": "Hotel",
+   "imposterWord": "Hostel",
+   "categoryId": "places",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "places-009",
+   "mainWord": "Cinema",
+   "imposterWord": "Theater",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "places-010",
+   "mainWord": "Mountain",
+   "imposterWord": "Volcano",
+   "categoryId": "places",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-001",
+   "mainWord": "Laptop",
+   "imposterWord": "Desktop",
+   "categoryId": "technology",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "technology-002",
+   "mainWord": "Phone",
+   "imposterWord": "Tablet",
+   "categoryId": "technology",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "technology-003",
+   "mainWord": "Facebook",
+   "imposterWord": "Instagram",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-004",
+   "mainWord": "Headphones",
+   "imposterWord": "Earbuds",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-005",
+   "mainWord": "Keyboard",
+   "imposterWord": "Piano",
+   "categoryId": "technology",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "technology-006",
+   "mainWord": "Wi-Fi",
+   "imposterWord": "Bluetooth",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-007",
+   "mainWord": "Email",
+   "imposterWord": "Text Message",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-008",
+   "mainWord": "Camera",
+   "imposterWord": "Webcam",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "technology-009",
+   "mainWord": "Robot",
+   "imposterWord": "Drone",
+   "categoryId": "technology",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "technology-010",
+   "mainWord": "Printer",
+   "imposterWord": "Scanner",
+   "categoryId": "technology",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-001",
+   "mainWord": "Football",
+   "imposterWord": "Basketball",
+   "categoryId": "sports",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "sports-002",
+   "mainWord": "Tennis",
+   "imposterWord": "Badminton",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-003",
+   "mainWord": "Boxing",
+   "imposterWord": "Wrestling",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-004",
+   "mainWord": "Swimming",
+   "imposterWord": "Diving",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-005",
+   "mainWord": "Volleyball",
+   "imposterWord": "Sepak Takraw",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-006",
+   "mainWord": "Chess",
+   "imposterWord": "Checkers",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-007",
+   "mainWord": "Running",
+   "imposterWord": "Walking",
+   "categoryId": "sports",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "sports-008",
+   "mainWord": "Golf",
+   "imposterWord": "Billiards",
+   "categoryId": "sports",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "sports-009",
+   "mainWord": "Skateboarding",
+   "imposterWord": "Surfing",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "sports-010",
+   "mainWord": "Baseball",
+   "imposterWord": "Cricket",
+   "categoryId": "sports",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "entertainment-001",
+   "mainWord": "Movie",
+   "imposterWord": "TV Series",
+   "categoryId": "entertainment",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "entertainment-002",
+   "mainWord": "Superman",
+   "imposterWord": "Batman",
+   "categoryId": "entertainment",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "entertainment-003",
+   "mainWord": "Concert",
+   "imposterWord": "Festival",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-004",
+   "mainWord": "Karaoke",
+   "imposterWord": "Videoke",
+   "categoryId": "entertainment",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "entertainment-005",
+   "mainWord": "Cartoon",
+   "imposterWord": "Anime",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-006",
+   "mainWord": "Magician",
+   "imposterWord": "Clown",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-007",
+   "mainWord": "Netflix",
+   "imposterWord": "YouTube",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-008",
+   "mainWord": "Horror",
+   "imposterWord": "Thriller",
+   "categoryId": "entertainment",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "entertainment-009",
+   "mainWord": "Guitar",
+   "imposterWord": "Ukulele",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "entertainment-010",
+   "mainWord": "Singer",
+   "imposterWord": "Rapper",
+   "categoryId": "entertainment",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-001",
+   "mainWord": "Spoon",
+   "imposterWord": "Fork",
+   "categoryId": "household",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "household-002",
+   "mainWord": "Pillow",
+   "imposterWord": "Blanket",
+   "categoryId": "household",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "household-003",
+   "mainWord": "Chair",
+   "imposterWord": "Sofa",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-004",
+   "mainWord": "Broom",
+   "imposterWord": "Mop",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-005",
+   "mainWord": "Refrigerator",
+   "imposterWord": "Freezer",
+   "categoryId": "household",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "household-006",
+   "mainWord": "Toothbrush",
+   "imposterWord": "Comb",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-007",
+   "mainWord": "Electric Fan",
+   "imposterWord": "Aircon",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-008",
+   "mainWord": "Mirror",
+   "imposterWord": "Window",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-009",
+   "mainWord": "Candle",
+   "imposterWord": "Flashlight",
+   "categoryId": "household",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "household-010",
+   "mainWord": "Bucket",
+   "imposterWord": "Basin",
+   "categoryId": "household",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "professions-001",
+   "mainWord": "Doctor",
+   "imposterWord": "Nurse",
+   "categoryId": "professions",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "professions-002",
+   "mainWord": "Teacher",
+   "imposterWord": "Professor",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-003",
+   "mainWord": "Chef",
+   "imposterWord": "Baker",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-004",
+   "mainWord": "Police",
+   "imposterWord": "Security Guard",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-005",
+   "mainWord": "Pilot",
+   "imposterWord": "Flight Attendant",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-006",
+   "mainWord": "Lawyer",
+   "imposterWord": "Judge",
+   "categoryId": "professions",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "professions-007",
+   "mainWord": "Engineer",
+   "imposterWord": "Architect",
+   "categoryId": "professions",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "professions-008",
+   "mainWord": "Farmer",
+   "imposterWord": "Fisherman",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-009",
+   "mainWord": "Dentist",
+   "imposterWord": "Barber",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "professions-010",
+   "mainWord": "Actor",
+   "imposterWord": "Model",
+   "categoryId": "professions",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-001",
+   "mainWord": "Car",
+   "imposterWord": "Taxi",
+   "categoryId": "transportation",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "transportation-002",
+   "mainWord": "Bus",
+   "imposterWord": "Train",
+   "categoryId": "transportation",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "transportation-003",
+   "mainWord": "Airplane",
+   "imposterWord": "Helicopter",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-004",
+   "mainWord": "Bicycle",
+   "imposterWord": "Motorcycle",
+   "categoryId": "transportation",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "transportation-005",
+   "mainWord": "Boat",
+   "imposterWord": "Ship",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-006",
+   "mainWord": "Jeepney",
+   "imposterWord": "Tricycle",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-007",
+   "mainWord": "Subway",
+   "imposterWord": "Monorail",
+   "categoryId": "transportation",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "transportation-008",
+   "mainWord": "Rocket",
+   "imposterWord": "Satellite",
+   "categoryId": "transportation",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "transportation-009",
+   "mainWord": "Truck",
+   "imposterWord": "Van",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "transportation-010",
+   "mainWord": "Scooter",
+   "imposterWord": "Skateboard",
+   "categoryId": "transportation",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-001",
+   "mainWord": "Pencil",
+   "imposterWord": "Pen",
+   "categoryId": "school",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "school-002",
+   "mainWord": "Notebook",
+   "imposterWord": "Textbook",
+   "categoryId": "school",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "school-003",
+   "mainWord": "Math",
+   "imposterWord": "Science",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-004",
+   "mainWord": "Exam",
+   "imposterWord": "Quiz",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-005",
+   "mainWord": "Principal",
+   "imposterWord": "Guidance Counselor",
+   "categoryId": "school",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "school-006",
+   "mainWord": "Backpack",
+   "imposterWord": "Lunchbox",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-007",
+   "mainWord": "Recess",
+   "imposterWord": "Lunch Break",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-008",
+   "mainWord": "Graduation",
+   "imposterWord": "Prom",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-009",
+   "mainWord": "Blackboard",
+   "imposterWord": "Whiteboard",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "school-010",
+   "mainWord": "Homework",
+   "imposterWord": "Project",
+   "categoryId": "school",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-001",
+   "mainWord": "Sun",
+   "imposterWord": "Moon",
+   "categoryId": "nature",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "nature-002",
+   "mainWord": "Rain",
+   "imposterWord": "Snow",
+   "categoryId": "nature",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "nature-003",
+   "mainWord": "River",
+   "imposterWord": "Lake",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-004",
+   "mainWord": "Forest",
+   "imposterWord": "Jungle",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-005",
+   "mainWord": "Rose",
+   "imposterWord": "Tulip",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-006",
+   "mainWord": "Typhoon",
+   "imposterWord": "Tornado",
+   "categoryId": "nature",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "nature-007",
+   "mainWord": "Rainbow",
+   "imposterWord": "Sunset",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-008",
+   "mainWord": "Earthquake",
+   "imposterWord": "Landslide",
+   "categoryId": "nature",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "nature-009",
+   "mainWord": "Star",
+   "imposterWord": "Planet",
+   "categoryId": "nature",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "nature-010",
+   "mainWord": "Desert",
+   "imposterWord": "Savanna",
+   "categoryId": "nature",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "filipino-001",
+   "mainWord": "Adobo",
+   "imposterWord": "Sinigang",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-002",
+   "mainWord": "Jeepney",
+   "imposterWord": "Kalesa",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-003",
+   "mainWord": "Halo-Halo",
+   "imposterWord": "Mais con Yelo",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-004",
+   "mainWord": "Balut",
+   "imposterWord": "Penoy",
+   "categoryId": "filipino",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "filipino-005",
+   "mainWord": "Sari-Sari Store",
+   "imposterWord": "Carinderia",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-006",
+   "mainWord": "Tinikling",
+   "imposterWord": "Cariñosa",
+   "categoryId": "filipino",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "filipino-007",
+   "mainWord": "Fiesta",
+   "imposterWord": "Noche Buena",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-008",
+   "mainWord": "Lechon",
+   "imposterWord": "Lechon Kawali",
+   "categoryId": "filipino",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "filipino-009",
+   "mainWord": "Bayanihan",
+   "imposterWord": "Pakikisama",
+   "categoryId": "filipino",
+   "difficulty": "HARD"
+  },
+  {
+   "id": "filipino-010",
+   "mainWord": "Barong",
+   "imposterWord": "Baro't Saya",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-011",
+   "mainWord": "Pandesal",
+   "imposterWord": "Ensaymada",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "filipino-012",
+   "mainWord": "Taho",
+   "imposterWord": "Sago't Gulaman",
+   "categoryId": "filipino",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-001",
+   "mainWord": "Birthday",
+   "imposterWord": "Anniversary",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-002",
+   "mainWord": "Ghost",
+   "imposterWord": "Vampire",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-003",
+   "mainWord": "King",
+   "imposterWord": "Queen",
+   "categoryId": "mixed",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "mixed-004",
+   "mainWord": "Gold",
+   "imposterWord": "Silver",
+   "categoryId": "mixed",
+   "difficulty": "EASY"
+  },
+  {
+   "id": "mixed-005",
+   "mainWord": "Map",
+   "imposterWord": "Compass",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-006",
+   "mainWord": "Ring",
+   "imposterWord": "Necklace",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-007",
+   "mainWord": "Dream",
+   "imposterWord": "Nightmare",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-008",
+   "mainWord": "Pirate",
+   "imposterWord": "Ninja",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-009",
+   "mainWord": "Umbrella",
+   "imposterWord": "Raincoat",
+   "categoryId": "mixed",
+   "difficulty": "NORMAL"
+  },
+  {
+   "id": "mixed-010",
+   "mainWord": "Wedding",
+   "imposterWord": "Engagement",
+   "categoryId": "mixed",
+   "difficulty": "HARD"
+  }
+ ]
+}

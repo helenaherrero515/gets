@@ -34,8 +34,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -51,6 +49,7 @@ import com.imposter.party.ui.components.Pill
 import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.SegmentedControl
+import com.imposter.party.ui.feedback.LocalFeedback
 import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.theme.Accent
 import com.imposter.party.ui.theme.Card
@@ -63,7 +62,7 @@ import kotlinx.coroutines.delay
 
 /** Discussion (issue #8). No mockup; built from docs/design-system.md like the Vote screen. */
 @Composable
-fun DiscussionScreen(game: GameViewModel, hapticsEnabled: Boolean) {
+fun DiscussionScreen(game: GameViewModel) {
     val session by game.session.collectAsStateWithLifecycle()
     val s = session ?: return
     val phase = s.phase as? GamePhase.Discussion ?: return
@@ -82,7 +81,7 @@ fun DiscussionScreen(game: GameViewModel, hapticsEnabled: Boolean) {
                 Text("Don't say the word.", style = MaterialTheme.typography.headlineLarge)
             }
 
-            ClueTimer(key = phase.round, default = s.settings.timerSeconds, hapticsEnabled = hapticsEnabled)
+            ClueTimer(key = phase.round, default = s.settings.timerSeconds)
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 order.forEachIndexed { i, p ->
@@ -106,24 +105,24 @@ fun DiscussionScreen(game: GameViewModel, hapticsEnabled: Boolean) {
 
 /**
  * Optional clue timer: Off / 30 / 45 / 60 / 90 s. Counts against the elapsed-realtime clock, so it
- * keeps time through rotation and backgrounding. Cues with a haptic at zero (if haptics are on).
+ * keeps time through rotation and backgrounding. Cues at zero with sound and/or haptics per settings.
  */
 @Composable
-private fun ClueTimer(key: Int, default: Int?, hapticsEnabled: Boolean) {
+private fun ClueTimer(key: Int, default: Int?) {
     val options = GameSettings.TIMER_OPTIONS
     var selected by rememberSaveable(key) { mutableIntStateOf(options.indexOf(default).coerceAtLeast(0)) }
     val total = (options[selected] ?: 0) * 1000L
     var running by rememberSaveable(key) { mutableStateOf(false) }
     var remaining by rememberSaveable(key) { mutableLongStateOf(total) }
     var endsAt by rememberSaveable(key) { mutableLongStateOf(0L) }
-    val haptics = LocalHapticFeedback.current
+    val feedback = LocalFeedback.current
 
     LaunchedEffect(running, endsAt) {
         while (running) {
             remaining = (endsAt - SystemClock.elapsedRealtime()).coerceAtLeast(0)
             if (remaining == 0L) {
                 running = false
-                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                feedback.alarm()
             }
             delay(200)
         }

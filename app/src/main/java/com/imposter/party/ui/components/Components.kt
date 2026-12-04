@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -145,11 +146,15 @@ fun CircleIconButton(
 
 fun avatarColor(index: Int): Color = AvatarColors[index.mod(AvatarColors.size)]
 
-/** Coloured circle with the player's initial. [index] is the player's setup position. */
+/**
+ * Coloured circle with the player's initial. [index] is the player's setup position. Decorative:
+ * the name is always shown beside it, so TalkBack skips the initial.
+ */
 @Composable
 fun PlayerAvatar(name: String, index: Int, modifier: Modifier = Modifier, size: Dp = 44.dp, dimmed: Boolean = false) {
     Box(
         modifier
+            .clearAndSetSemantics { }
             .size(size)
             .clip(CircleShape)
             .background(if (dimmed) SurfaceRaised else avatarColor(index))

@@ -1,5 +1,12 @@
 package com.imposter.party.ui.cards
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,8 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -31,8 +36,10 @@ import com.imposter.party.ui.components.InfoNote
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.ProgressSegments
 import com.imposter.party.ui.components.SecretCard
+import com.imposter.party.ui.feedback.LocalFeedback
 import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.theme.Accent
+import com.imposter.party.ui.theme.LocalReducedMotion
 import com.imposter.party.ui.theme.TextMuted
 import com.imposter.party.ui.theme.TextSecondary
 import com.imposter.party.ui.theme.Warning
@@ -49,14 +56,14 @@ fun CardsScreen(game: GameViewModel) {
     val holder = s.players[phase.currentIndex]
     val revealed = GameEngine.revealedAssignment(s)
     val next = s.players.getOrNull(phase.currentIndex + 1)
-    val haptics = LocalHapticFeedback.current
+    val feedback = LocalFeedback.current
 
     // Home button, app switcher, screen lock or a call: the word is hidden again (same player's turn).
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { game.hideCurrentCard() }
 
-    // Identical haptic for every reveal, whatever the role.
+    // Identical cue for every reveal, whatever the role.
     val reveal = {
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        feedback.tap()
         game.revealCard()
     }
 
@@ -84,25 +91,39 @@ fun CardsScreen(game: GameViewModel) {
             Text(holder.name, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, maxLines = 2)
         }
 
-        if (revealed == null) {
-            HiddenCard(onReveal = reveal)
-            InfoNote(
-                ImposterIcons.EyeOff,
-                Warning,
-                "Only ${holder.name} looks. Everyone else, eyes off the screen. The card hides itself if the app closes.",
-            )
-        } else {
-            SecretCard(role = revealed.role, word = revealed.assignedWord)
-            // Same box, same height for both roles; only the sentence differs.
-            InfoNote(
-                ImposterIcons.Info,
-                Accent,
-                if (revealed.role == Role.IMPOSTER) "If you're caught, you get one guess at the word to steal the win."
-                else "The imposter only has a clue. Find who doesn't know the word.",
-                minLines = 2,
-            )
+        // The flip keys only on hidden/revealed, never on the role, so every card animates the same.
+        val reduced = LocalReducedMotion.current
+        AnimatedContent(
+            targetState = revealed,
+            contentKey = { it != null },
+            transitionSpec = {
+                // Hiding is instant: the word must never linger, not even for a fade.
+                if (reduced || targetState == null) EnterTransition.None togetherWith ExitTransition.None
+                else (fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.92f)) togetherWith ExitTransition.None
+            },
+            label = "card",
+        ) { shown ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            if (shown == null) {
+                HiddenCard(onReveal = reveal)
+                InfoNote(
+                    ImposterIcons.EyeOff,
+                    Warning,
+                    "Only ${holder.name} looks. Everyone else, eyes off the screen. The card hides itself if the app closes.",
+                )
+            } else {
+                SecretCard(role = shown.role, word = shown.assignedWord)
+                // Same box, same height for both roles; only the sentence differs.
+                InfoNote(
+                    ImposterIcons.Info,
+                    Accent,
+                    if (shown.role == Role.IMPOSTER) "If you're caught, you get one guess at the word to steal the win."
+                    else "The imposter only has a clue. Find who doesn't know the word.",
+                    minLines = 2,
+                )
+            }
+            }
         }
-
     }
         Spacer(Modifier.height(16.dp))
         if (revealed == null) {

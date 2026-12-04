@@ -37,12 +37,30 @@ object ImposterIcons {
         "M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11", circle(16f, 6f, 2.5f), circle(10f, 12f, 2.5f), circle(17.5f, 18f, 2.5f),
     )
 
+    val Home = filled("home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z")
+    val PlayFilled = filled("play-filled", "M8 5.5l11 6.5-11 6.5z")
+    val Edit = icon("edit", 2.4f, "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4")
+    val Trash = icon("trash", 2.4f, "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13")
+    val Eye = icon("eye", 2.4f, "M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z", circle(12f, 12f, 3f))
+    val Chevron = icon("chevron", 3f, "M9 5l7 7-7 7")
+
     private fun circle(cx: Float, cy: Float, r: Float) =
         "M${cx - r},$cy a$r,$r 0 1,0 ${2 * r},0 a$r,$r 0 1,0 ${-2 * r},0 Z"
 
     private fun roundRect(x: Float, y: Float, w: Float, h: Float, r: Float) =
         "M${x + r},$y h${w - 2 * r} a$r,$r 0 0,1 $r,$r v${h - 2 * r} a$r,$r 0 0,1 ${-r},$r " +
             "h${-(w - 2 * r)} a$r,$r 0 0,1 ${-r},${-r} v${-(h - 2 * r)} a$r,$r 0 0,1 $r,${-r} Z"
+
+    private fun filled(name: String, d: String): ImageVector =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+            addPath(
+                pathData = PathParser().parsePathString(d).toNodes(),
+                fill = SolidColor(Color.Black),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }.build()
 
     private fun icon(name: String, width: Float, vararg paths: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {

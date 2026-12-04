@@ -50,6 +50,7 @@ import com.imposter.party.ui.components.InfoNote
 import com.imposter.party.ui.components.Pill
 import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
+import com.imposter.party.ui.feedback.LocalFeedback
 import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
@@ -79,7 +80,8 @@ fun VotingScreen(game: GameViewModel) {
             if (readyVoterId != voter.id) {
                 VoterHandOff(s, phase, voter) { readyVoterId = voter.id }
             } else {
-                Ballot(s, phase, voter) { target -> game.submitVote(target) }
+                val feedback = LocalFeedback.current
+                Ballot(s, phase, voter) { target -> feedback.tap(); game.submitVote(target) }
             }
         }
         is GamePhase.VoteReveal -> Reveal(s, phase, game::continueAfterReveal)

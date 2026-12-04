@@ -1,6 +1,8 @@
 package com.imposter.party
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.imposter.party.data.database.ImposterDatabase
 import com.imposter.party.data.repository.ActiveGameRepository
 import com.imposter.party.data.repository.ScoreRepository
@@ -19,4 +21,14 @@ class AppContainer(context: Context) {
     val activeGameRepository = ActiveGameRepository(database.activeGameDao())
     val wordSeeder = WordSeeder(context.assets, database, settingsRepository)
     val memePicker = MemePicker(context.assets)
+
+    /**
+     * Settings → Reset all local data: scores, history, custom words and categories, the saved game
+     * and settings. Built-in words are seeded again, so the app works straight away.
+     */
+    suspend fun resetAllData() = withContext(Dispatchers.IO) {
+        database.clearAllTables()
+        settingsRepository.reset()
+        wordSeeder.ensureSeeded()
+    }
 }

@@ -5,13 +5,14 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.imposter.party.data.settings.AppSettings
+import com.imposter.party.navigation.ImposterNavHost
 import com.imposter.party.ui.theme.ImposterTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,12 +21,13 @@ class MainActivity : ComponentActivity() {
         // Shared-device secrecy: block screenshots, screen recording and the recents thumbnail.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
+
+        val settingsFlow = (application as ImposterApp).container.settingsRepository.settings
         setContent {
-            ImposterTheme {
+            val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = AppSettings())
+            ImposterTheme(reducedMotion = settings.reducedMotion) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("Imposter", style = MaterialTheme.typography.displayLarge)
-                    }
+                    ImposterNavHost()
                 }
             }
         }

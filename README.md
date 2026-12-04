@@ -12,8 +12,10 @@ related but different one. Give clues, discuss, vote, and find the imposter.
 
 Version 1.0 is in development. The repository currently contains the
 documentation, the Android project skeleton, the pure-Kotlin game engine with
-unit tests, the local data layer, and placeholder screens wired into
-navigation. See the [roadmap](docs/implementation-plan.md#14-development-roadmap)
+unit tests, the local data layer, and navigation with placeholder screens.
+A sample 5-player game is already playable end to end (Play → Next →
+Start sample game); setup, styling and the remaining screens are placeholders.
+The built-in word list has 134 starter pairs (target: 300). See the [roadmap](docs/implementation-plan.md#14-development-roadmap)
 for what remains.
 
 ## Documentation
@@ -45,7 +47,8 @@ app/src/main/java/com/imposter/party/
 ├── AppContainer.kt
 ├── ImposterApp.kt
 └── MainActivity.kt
-app/src/main/assets/word_pairs.json   Bundled offline word database.
+app/src/main/assets/word_pairs.json   Bundled offline word database (generated).
+tools/build_word_pairs.py             Source of the built-in word list; regenerates the JSON.
 ```
 
 ## Getting started

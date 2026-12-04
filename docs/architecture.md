@@ -74,7 +74,7 @@ Phases (`domain/game/GamePhase.kt`):
 
 1. **Setup** — `ui/setup` and `ui/categories` build a player list and
    `GameSettings`. `SetupValidator` reports problems before Start is enabled.
-2. **Start** — the ViewModel loads eligible pairs from `WordRepository` and
+2. **Start** — `GameViewModel` loads eligible pairs from `WordRepository` and
    recently used pair IDs, then calls `GameEngine.createGameSession(...)`.
 3. **Play** — each user action calls one engine function; the new session is
    held in a `StateFlow` and written to `ActiveGameRepository` (single-row Room
@@ -116,6 +116,7 @@ com.imposter.party
 │   └── words/               WordSeeder, bundled JSON model
 └── ui/
     ├── theme/               Colors, typography, ImposterTheme
-    ├── components/          Shared buttons, cards, PrivacyCard
+    ├── components/          Shared buttons, PrivacyCard, PlaceholderScreen
+    ├── game/                GameViewModel — holds the session for all play screens
     └── home/ setup/ categories/ cards/ discussion/ voting/ results/ scoreboard/ words/ settings/
 ```

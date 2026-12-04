@@ -14,6 +14,7 @@ import com.imposter.party.ui.categories.CategoriesScreen
 import com.imposter.party.ui.discussion.DiscussionScreen
 import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.home.HomeScreen
+import com.imposter.party.ui.memes.MemeDialog
 import com.imposter.party.ui.results.ResultsScreen
 import com.imposter.party.ui.scoreboard.ScoreboardScreen
 import com.imposter.party.ui.settings.SettingsScreen
@@ -25,6 +26,9 @@ import com.imposter.party.ui.words.WordsScreen
 fun ImposterNavHost(navController: NavHostController = rememberNavController()) {
     val game: GameViewModel = viewModel(factory = GameViewModel.Factory)
     val session by game.session.collectAsStateWithLifecycle()
+    val reaction by game.reaction.collectAsStateWithLifecycle()
+
+    reaction?.let { MemeDialog(it, onDismiss = game::dismissReaction) }
 
     LaunchedEffect(Unit) { game.resumeSavedGame() }
 

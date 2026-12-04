@@ -18,6 +18,8 @@ data class AppSettings(
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val reducedMotion: Boolean = false,
+    /** Show a meme when the group votes out a civilian or an imposter's final guess misses. */
+    val memeReactions: Boolean = true,
     /** Defaults pre-filled on the setup screens. */
     val defaultGame: GameSettings = GameSettings(),
 )
@@ -31,6 +33,7 @@ class SettingsRepository(context: Context) {
         val SOUND = booleanPreferencesKey("sound")
         val HAPTICS = booleanPreferencesKey("haptics")
         val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
+        val MEME_REACTIONS = booleanPreferencesKey("meme_reactions")
         val IMPOSTERS = intPreferencesKey("default_imposters")
         val DIFFICULTY = stringPreferencesKey("default_difficulty")
         val INCLUDE_CUSTOM = booleanPreferencesKey("default_include_custom")
@@ -48,6 +51,7 @@ class SettingsRepository(context: Context) {
             p[Keys.SOUND] = next.soundEnabled
             p[Keys.HAPTICS] = next.hapticsEnabled
             p[Keys.REDUCED_MOTION] = next.reducedMotion
+            p[Keys.MEME_REACTIONS] = next.memeReactions
             p[Keys.IMPOSTERS] = next.defaultGame.imposterCount
             p[Keys.DIFFICULTY] = next.defaultGame.difficulty.name
             p[Keys.INCLUDE_CUSTOM] = next.defaultGame.includeCustomWords
@@ -63,6 +67,7 @@ class SettingsRepository(context: Context) {
             soundEnabled = this[Keys.SOUND] ?: true,
             hapticsEnabled = this[Keys.HAPTICS] ?: true,
             reducedMotion = this[Keys.REDUCED_MOTION] ?: false,
+            memeReactions = this[Keys.MEME_REACTIONS] ?: true,
             defaultGame = GameSettings(
                 imposterCount = this[Keys.IMPOSTERS] ?: d.imposterCount,
                 difficulty = this[Keys.DIFFICULTY]?.let { runCatching { Difficulty.valueOf(it) }.getOrNull() } ?: d.difficulty,

@@ -21,3 +21,7 @@ keystore.properties
 
 # Kotlin
 .kotlin/
+
+# Personal meme images: bundled into your own APK, never committed (see docs/memes.md)
+app/src/main/assets/memes/*
+!app/src/main/assets/memes/.gitkeep

@@ -13,6 +13,7 @@ below names where it is enforced so reviewers can check it.
 | All user data stays on device | Room (`ImposterDatabase`) and DataStore only; no backend, accounts, Firebase, analytics or ads |
 | No runtime downloads of fonts/images | Use bundled resources only; no downloadable Google Fonts, no remote image loaders |
 | Backups don't leave the device | `android:allowBackup="false"` |
+| Meme images are bundled, not fetched | `assets/memes/` (user-supplied, git-ignored), read by `MemePicker` — see [memes.md](memes.md) |
 | Nothing waits on a server | No network client dependency exists in `libs.versions.toml` |
 
 Review checklist for any new dependency: does it need network, does it add a

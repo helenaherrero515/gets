@@ -15,7 +15,8 @@ documentation, the Android project skeleton, the pure-Kotlin game engine with
 unit tests, the local data layer, and navigation with placeholder screens.
 A sample 5-player game is already playable end to end (Play → Next →
 Start sample game); setup, styling and the remaining screens are placeholders.
-The built-in word list has 134 starter pairs (target: 300). See the [roadmap](docs/implementation-plan.md#14-development-roadmap)
+The built-in word list has 326 pairs in 14 categories, including Pinoy Memes &
+Internet Humor. Wrong votes and wrong guesses trigger [meme reactions](docs/memes.md). See the [roadmap](docs/implementation-plan.md#14-development-roadmap)
 for what remains.
 
 ## Documentation
@@ -28,6 +29,7 @@ for what remains.
 | [Offline & privacy](docs/offline-and-privacy.md) | Offline guarantees and shared-device secrecy rules, with how each is enforced |
 | [Testing](docs/testing.md) | Test strategy, what each layer must cover, offline/device checklist |
 | [Build & release](docs/build-and-release.md) | Toolchain, building debug/release APKs, signing-key handling |
+| [Meme reactions](docs/memes.md) | "MALI!" cards on wrong votes and guesses; adding your own meme images |
 | [Decision records](docs/adr/) | Why the key technical choices were made |
 
 ## Tech stack

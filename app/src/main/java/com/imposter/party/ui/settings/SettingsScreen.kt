@@ -9,7 +9,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     PlaceholderScreen(
         title = "Settings",
         phase = "Phase 6 — Polish",
-        description = "Sound, haptics, reduced motion, default game settings, and reset local data.",
+        description = "Sound, haptics, reduced motion, meme reactions, default game settings, and reset local data.",
     ) {
         SecondaryButton("Back", onBack)
     }

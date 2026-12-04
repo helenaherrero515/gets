@@ -118,5 +118,6 @@ com.imposter.party
     ├── theme/               Colors, typography, ImposterTheme
     ├── components/          Shared buttons, PrivacyCard, PlaceholderScreen
     ├── game/                GameViewModel — holds the session for all play screens
+    ├── memes/               MemePicker, captions, MemeDialog ("MALI!" reactions)
     └── home/ setup/ categories/ cards/ discussion/ voting/ results/ scoreboard/ words/ settings/
 ```

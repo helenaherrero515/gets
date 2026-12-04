@@ -9,15 +9,22 @@ import com.imposter.party.ImposterApp
 import com.imposter.party.data.repository.ActiveGameRepository
 import com.imposter.party.data.repository.ScoreRepository
 import com.imposter.party.data.repository.WordRepository
+import com.imposter.party.data.settings.SettingsRepository
 import com.imposter.party.domain.game.GameEngine
 import com.imposter.party.domain.game.GamePhase
 import com.imposter.party.domain.game.GameSession
+import com.imposter.party.domain.game.VoteOutcome
 import com.imposter.party.domain.game.WordPairSelector
 import com.imposter.party.domain.models.GameSettings
 import com.imposter.party.domain.models.Player
+import com.imposter.party.domain.models.Role
+import com.imposter.party.ui.memes.MemePicker
+import com.imposter.party.ui.memes.MemeReaction
+import com.imposter.party.ui.memes.ReactionKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.security.SecureRandom
 import java.util.UUID
@@ -32,12 +39,23 @@ class GameViewModel(
     private val words: WordRepository,
     private val scores: ScoreRepository,
     private val activeGame: ActiveGameRepository,
+    private val settings: SettingsRepository,
+    private val memes: MemePicker,
     private val random: Random = SecureRandom().asKotlinRandom(),
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     private val _session = MutableStateFlow<GameSession?>(null)
     val session: StateFlow<GameSession?> = _session.asStateFlow()
+
+    private val _reaction = MutableStateFlow<MemeReaction?>(null)
+
+    /** Meme to show after a wrong vote or wrong final guess; null when none. */
+    val reaction: StateFlow<MemeReaction?> = _reaction.asStateFlow()
+
+    fun dismissReaction() {
+        _reaction.value = null
+    }
 
     /** Restores a game interrupted by an accidental close. Revealed cards come back hidden. */
     fun resumeSavedGame() = viewModelScope.launch {
@@ -72,7 +90,11 @@ class GameViewModel(
 
     private fun transition(step: (GameSession) -> GameSession) {
         val current = _session.value ?: return
-        apply(step(current))
+        val next = step(current)
+        apply(next)
+        wrongMove(current, next)?.let { kind ->
+            viewModelScope.launch { if (settings.settings.first().memeReactions) _reaction.value = memes.pick(kind) }
+        }
     }
 
     private fun apply(next: GameSession) {
@@ -87,11 +109,30 @@ class GameViewModel(
         }
     }
 
+    /** A civilian was just voted out, or an imposter's final guess just missed. */
+    private fun wrongMove(before: GameSession, after: GameSession): ReactionKind? {
+        val phase = after.phase
+        if (before.phase !is GamePhase.VoteReveal && phase is GamePhase.VoteReveal) {
+            val out = phase.round.outcome as? VoteOutcome.Eliminated ?: return null
+            if (after.assignments.getValue(out.playerId).role == Role.CIVILIAN) return ReactionKind.WRONG_VOTE
+        }
+        if (after.finalGuesses.size > before.finalGuesses.size && !after.finalGuesses.last().correct) {
+            return ReactionKind.WRONG_GUESS
+        }
+        return null
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as ImposterApp).container
-                GameViewModel(container.wordRepository, container.scoreRepository, container.activeGameRepository)
+                GameViewModel(
+                    container.wordRepository,
+                    container.scoreRepository,
+                    container.activeGameRepository,
+                    container.settingsRepository,
+                    container.memePicker,
+                )
             }
         }
     }

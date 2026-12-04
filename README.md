@@ -75,6 +75,8 @@ the way.
 
 **This one is for you, friends. I miss laughing with you guys.** 💚
 
+For Angel, Jeya, Gracelyn, Ares, Albert, TG, Jaron, Ericka and Nica.
+
 ---
 
 ## What you can play

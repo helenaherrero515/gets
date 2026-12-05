@@ -50,13 +50,14 @@ Jeepney → Route), never a second "decoy" word.
 
 ## Secret cards
 
-Both roles use the same `SecretCard` composable: same size, colours, mascot,
-animation and haptics. Only the text changes.
+Both roles use the same `SecretCard` frame: same size, flip, sound and
+haptics. The civilian face is white; the imposter face is red
+([ADR 0006](adr/0006-imposter-card-is-red.md)).
 
 | Role | Card text |
 | --- | --- |
-| Civilian | "YOUR WORD" · *main word* · "Give a clue about it without saying the word." |
-| Imposter | "YOU ARE THE" · "Imposter" · "YOUR CLUE" · *clue word* · "Blend in and work out the word from everyone's clues." |
+| Civilian | "YOUR WORD" · *main word* · "Clue it. Don't say it." |
+| Imposter | "YOU ARE THE" · "Imposter" · "YOUR CLUE" · *clue word* · "Blend in. Guess the word." |
 
 ## Card distribution
 

@@ -41,5 +41,11 @@ val OnAvatar = Color(0xFF24123F)
 
 val MascotBody = Color(0xFF8B5CF6)
 
+// Imposter red: the imposter's secret card and the imposter tokens (docs/adr/0006). Fills only;
+// text on it is white (4.8:1 on ImposterRed, 7.9:1 on ImposterRedDeep). Light is for glows.
+val ImposterRed = Color(0xFFDC2626)
+val ImposterRedDeep = Color(0xFFA3141B)
+val ImposterRedLight = Color(0xFFFF6B5E)
+
 /** Avatar colours cycle by player position: violet, orange, pink, lavender, peach (ink initials). */
 val AvatarColors = listOf(Color(0xFFA78BFA), Orange, Pink, Lavender, Peach)

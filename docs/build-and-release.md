@@ -77,10 +77,23 @@ blocks them.
 
 See [install.md](install.md).
 
+## What goes into the APK besides the code
+
+Two git-ignored folders are bundled when they exist:
+
+- `app/src/iconpack/`: the licensed Jiggicons icons and sounds. Build it with
+  `python tools/build_icons.py` before a release, or the APK falls back to the
+  app's own icons ([icons.md](icons.md)).
+- `app/src/main/assets/memes/`: your personal meme images. They're other
+  people's photos, so move them out before building an APK for a public
+  download, and keep them only in copies you share privately
+  ([memes.md](memes.md)).
+
 ## Release checklist
 
 - [ ] All unit and device tests pass
 - [ ] [Offline/device checklist](testing.md#device-and-offline-checklist-manual-before-each-release) done
 - [ ] `versionCode` incremented, `versionName` updated in `app/build.gradle.kts`
+- [ ] Jiggicons pack built; personal meme images out for a public APK
 - [ ] Release APK signed with the backed-up key
 - [ ] APK installed on a real device and a full game played

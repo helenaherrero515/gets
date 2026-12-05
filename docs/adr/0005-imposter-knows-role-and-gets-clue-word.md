@@ -1,7 +1,8 @@
 # 5. The imposter knows their role and gets a clue word
 
 Status: Accepted (2026-12-05). Supersedes the "role knowledge" decision
-originally in `game-rules.md`.
+originally in `game-rules.md`. The identical card colours and mascot are
+superseded by [ADR 0006](0006-imposter-card-is-red.md).
 
 ## Context
 

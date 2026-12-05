@@ -38,9 +38,9 @@ No mockup, so these were built from the design system: **Discussion** (timer),
 The rules win in each case:
 
 1. **Secret card mascot.** The civilian card uses Sus *wink* at 72 and the
-   imposter card uses Sus *sus* at 60. Revision 1 requires both cards to be the
-   exact same composable with the same mascot. Use one mood and size for both
-   (`SUS`, 72), or a bystander could tell the roles apart from across the room.
+   imposter card uses Sus *sus* at 60. The app keeps one size and spot for both
+   (72, pinned to the top). Since [ADR 0006](../adr/0006-imposter-card-is-red.md)
+   made the imposter's face red, civilians get `HAPPY` and the imposter `SUS`.
 2. **The tip under the card differs by role.** The civilian card says "The
    imposter only has a clue…" and the imposter card says "If you're caught…".
    That's text only, so it's allowed, but keep the note box the same height

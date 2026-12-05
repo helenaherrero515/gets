@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -107,6 +108,7 @@ private fun PillButton(
     val pressed by interaction.collectIsPressedAsState()
     val feedback = LocalFeedback.current
     val reduced = LocalReducedMotion.current
+    val player = rememberJiggPlayer()
     val press by animateFloatAsState(if (pressed && enabled) 1f else 0f, Motion.press(), label = "press")
     val bg by animateColorAsState(if (enabled) container else SurfaceRaised, Motion.fade(Motion.MEDIUM), label = "pillBg")
     val fg by animateColorAsState(if (enabled) content else TextMuted, Motion.fade(Motion.MEDIUM), label = "pillFg")
@@ -130,7 +132,7 @@ private fun PillButton(
                     drawRect(Color.Black.copy(alpha = 0.22f * edge), Offset(0f, size.height - h), Size(size.width, h))
                 }
             }
-            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button) { feedback.tap(); onClick() },
+            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button) { feedback.tapIcon(leadingIcon ?: trailingIcon, player); onClick() },
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -140,9 +142,9 @@ private fun PillButton(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            leadingIcon?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp)) }
+            leadingIcon?.let { AppIcon(it, fg, Modifier.size(22.dp), player) }
             Text(text, style = MaterialTheme.typography.titleLarge, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            trailingIcon?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp)) }
+            trailingIcon?.let { AppIcon(it, fg, Modifier.size(22.dp), player) }
         }
     }
 }
@@ -192,6 +194,7 @@ fun CircleIconButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val feedback = LocalFeedback.current
+    val player = rememberJiggPlayer()
     val bg by animateColorAsState(if (enabled) container else SurfaceRaised, Motion.fade(), label = "circleBg")
     val fg by animateColorAsState(if (enabled) tint else TextMuted, Motion.fade(), label = "circleFg")
     Box(
@@ -200,11 +203,11 @@ fun CircleIconButton(
             .size(size)
             .clip(CircleShape)
             .background(bg)
-            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button) { feedback.tap(); onClick() }
+            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button) { feedback.tapIcon(icon, player); onClick() }
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(size * 0.5f))
+        AppIcon(icon, fg, Modifier.size(size * 0.5f), player)
     }
 }
 
@@ -239,10 +242,21 @@ fun PlayerAvatar(name: String, index: Int, modifier: Modifier = Modifier, size: 
     }
 }
 
-/** Selectable chip (categories). 44dp tall; dips on press and fades between states. */
+/**
+ * Selectable chip (categories). 44dp tall; dips on press and fades between states. [icon] is a
+ * tinted line icon; [art] a full-colour sticker (a category's art), drawn as is.
+ */
 @Composable
-fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun ChoiceChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    art: ImageVector? = null,
+) {
     val feedback = LocalFeedback.current
+    val player = rememberJiggPlayer()
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(22.dp)
     val bg by animateColorAsState(if (selected) Primary else Card, Motion.fade(), label = "chip")
@@ -255,13 +269,14 @@ fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: 
             .clip(shape)
             .background(bg)
             .border(2.dp, stroke, shape)
-            .clickable(interaction, ripple(), role = Role.RadioButton) { feedback.select(); onClick() }
+            .clickable(interaction, ripple(), role = Role.RadioButton) { feedback.tapIcon(if (selected) null else icon, player) { select() }; onClick() }
             .semantics { this.selected = selected }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        icon?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp)) }
+        icon?.let { AppIcon(it, fg, Modifier.size(16.dp), player) }
+        art?.let { Image(it, contentDescription = null, modifier = Modifier.size(24.dp)) }
         Text(label, style = MaterialTheme.typography.labelLarge, color = fg)
     }
 }

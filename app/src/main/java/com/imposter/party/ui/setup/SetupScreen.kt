@@ -2,6 +2,22 @@ package com.imposter.party.ui.setup
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import com.imposter.party.domain.game.SetupValidator
+import com.imposter.party.ui.components.CapHint
+import com.imposter.party.ui.components.CrewTokens
+import com.imposter.party.ui.components.decorBackground
+import com.imposter.party.ui.components.categoryStyle
+import com.imposter.party.ui.components.imposterCapHint
+import com.imposter.party.ui.components.nudge
+import com.imposter.party.ui.theme.ImposterRed
+import com.imposter.party.ui.theme.LocalReducedMotion
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -92,7 +108,7 @@ fun SetupScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val form = state.form
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().decorBackground(seed = 1).safeDrawingPadding().imePadding()) {
         val scroll = rememberScrollState()
         Column(
             Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 18.dp),
@@ -245,27 +261,50 @@ private fun PlayerChip(name: String, index: Int, editing: Boolean, onEdit: () ->
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Imposter count with the crew drawn as tokens (imposters red) instead of a line of numbers. At
+ * the cap, + nudges and says how many players the next imposter needs.
+ */
 @Composable
 private fun ImposterStepper(imposters: Int, players: Int, max: Int, onChange: (Int) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        IconChip(ImposterIcons.Mask, Primary, 36.dp)
-        Column(Modifier.weight(1f).padding(start = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SectionTitle("Imposters")
-            val civilians = (players - imposters).coerceAtLeast(0)
-            // Wraps the second pill onto its own line at large font sizes instead of clipping it.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                InfoPill(ImposterIcons.Users, "$civilians", Pink)
-                InfoPill(ImposterIcons.Flag, "max $max", Orange)
-            }
+    val shake = remember { Animatable(0f) }
+    var hint by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val reduced = LocalReducedMotion.current
+    val capped = imposters >= max
+    LaunchedEffect(hint) {
+        if (hint) {
+            delay(2600)
+            hint = false
         }
-        CircleIconButton(ImposterIcons.Minus, "Fewer imposters", { onChange(-1) }, container = SurfaceRaised, enabled = imposters > 1)
-        RollingNumber(imposters, MaterialTheme.typography.headlineLarge, Modifier.widthIn(min = 28.dp))
-        CircleIconButton(ImposterIcons.Plus, "More imposters", { onChange(+1) }, container = Primary, enabled = imposters < max)
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconChip(ImposterIcons.Mask, ImposterRed, 36.dp)
+            SectionTitle("Imposters", Modifier.weight(1f).padding(start = 4.dp))
+            CircleIconButton(ImposterIcons.Minus, "Fewer imposters", { onChange(-1) }, container = SurfaceRaised, enabled = imposters > 1)
+            RollingNumber(imposters, MaterialTheme.typography.headlineLarge, Modifier.widthIn(min = 28.dp))
+            CircleIconButton(
+                ImposterIcons.Plus,
+                if (capped) "More imposters. ${imposterCapHint(imposters)}" else "More imposters",
+                {
+                    if (!capped) {
+                        onChange(+1)
+                    } else {
+                        hint = true
+                        if (!reduced) scope.launch { nudge(shake) }
+                    }
+                },
+                modifier = Modifier.graphicsLayer { translationX = shake.value.dp.toPx() },
+                container = if (capped) SurfaceRaised else Primary,
+                tint = if (capped) TextMuted else Color.White,
+            )
+        }
+        CrewTokens(players.coerceAtLeast(SetupValidator.MIN_PLAYERS), imposters, Modifier.fillMaxWidth())
+        CapHint(hint && capped, imposters, Modifier.align(Alignment.CenterHorizontally), background = Track)
     }
 }
 
@@ -281,11 +320,11 @@ private fun WordSourcePicker(state: SetupUiState, vm: SetupViewModel) {
             ChoiceChip("Random", form.source == WordSource.Random, { vm.selectSource(WordSource.Random) }, icon = ImposterIcons.Shuffle)
             state.categories.filter { !it.isCustom }.forEach { c ->
                 val source = WordSource.InCategory(c.id)
-                ChoiceChip(c.name, form.source == source, { vm.selectSource(source) })
+                ChoiceChip(c.name, form.source == source, { vm.selectSource(source) }, art = categoryStyle(c).art)
             }
             state.categories.filter { it.isCustom }.forEach { c ->
                 val source = WordSource.InCategory(c.id)
-                ChoiceChip(c.name, form.source == source, { vm.selectSource(source) })
+                ChoiceChip(c.name, form.source == source, { vm.selectSource(source) }, art = categoryStyle(c).art)
             }
             ChoiceChip("My words", form.source == WordSource.MyWords, { vm.selectSource(WordSource.MyWords) }, icon = ImposterIcons.Star)
         }

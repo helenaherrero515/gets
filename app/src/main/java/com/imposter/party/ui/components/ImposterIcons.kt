@@ -9,8 +9,9 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
 /**
- * Stroke icons copied from the mockups' inline SVGs (24 × 24). Drawn in black and tinted by
- * Icon/Image, so one vector serves every colour. Kept here to avoid the large icons library.
+ * The app's icons (24 × 24), drawn in black and tinted by Icon/Image, so one vector serves every
+ * colour. Each one comes from the licensed Jiggicons pack when it has been generated (duotone; see
+ * docs/icons.md), and otherwise from the stroke drawing beside it, copied from the mockups.
  */
 object ImposterIcons {
     val Back = icon("back", 3f, "M15 5l-7 7 7 7")
@@ -38,7 +39,7 @@ object ImposterIcons {
     )
 
     val Home = filled("home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z")
-    val PlayFilled = filled("play-filled", "M8 5.5l11 6.5-11 6.5z")
+    val PlayFilled = IconPack["play.solid"] ?: filled("play-filled", "M8 5.5l11 6.5-11 6.5z")
     val Edit = icon("edit", 2.4f, "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4")
     val Trash = icon("trash", 2.4f, "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13")
     val Eye = icon("eye", 2.4f, "M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z", circle(12f, 12f, 3f))
@@ -64,6 +65,13 @@ object ImposterIcons {
     val Hand = icon("hand", 2.2f, "M7 11V5a2 2 0 0 1 4 0v5M11 10V3a2 2 0 0 1 4 0v7M15 10V5a2 2 0 0 1 4 0v9a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3 14a2 2 0 0 1 3.4-2L7 13")
     val Phone = icon("phone", 2.2f, roundRect(6f, 2f, 12f, 20f, 3f), "M11 18h2")
 
+    // Solid versions for the selected tab and the imposter tokens; without the pack, the same drawings.
+    val HomeSolid = IconPack["home.solid"] ?: Home
+    val VaultSolid = IconPack["vault.solid"] ?: Vault
+    val ScoresSolid = IconPack["scores.solid"] ?: Scores
+    val SettingsSolid = IconPack["settings.solid"] ?: Settings
+    val MaskSolid = IconPack["mask.solid"] ?: Mask
+
     private fun circle(cx: Float, cy: Float, r: Float) =
         "M${cx - r},$cy a$r,$r 0 1,0 ${2 * r},0 a$r,$r 0 1,0 ${-2 * r},0 Z"
 
@@ -71,7 +79,8 @@ object ImposterIcons {
         "M${x + r},$y h${w - 2 * r} a$r,$r 0 0,1 $r,$r v${h - 2 * r} a$r,$r 0 0,1 ${-r},$r " +
             "h${-(w - 2 * r)} a$r,$r 0 0,1 ${-r},${-r} v${-(h - 2 * r)} a$r,$r 0 0,1 $r,${-r} Z"
 
-    private fun filled(name: String, d: String): ImageVector =
+    /** The pack's icon called [name], or this filled drawing. */
+    private fun filled(name: String, d: String): ImageVector = IconPack[name] ?:
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             addPath(
                 pathData = PathParser().parsePathString(d).toNodes(),
@@ -82,7 +91,8 @@ object ImposterIcons {
             )
         }.build()
 
-    private fun icon(name: String, width: Float, vararg paths: String): ImageVector =
+    /** The pack's icon called [name], or this stroke drawing. */
+    private fun icon(name: String, width: Float, vararg paths: String): ImageVector = IconPack[name] ?:
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             paths.forEach { d ->
                 addPath(

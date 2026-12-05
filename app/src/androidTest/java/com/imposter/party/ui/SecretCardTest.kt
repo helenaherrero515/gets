@@ -21,7 +21,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Civilian and imposter cards must be indistinguishable from across the room (plan §19.1). */
+/**
+ * Civilian and imposter cards share one frame, so a card's size never gives a role away (plan §19.1).
+ * Their faces differ in colour since docs/adr/0006-imposter-card-is-red.md.
+ */
 @RunWith(AndroidJUnit4::class)
 class SecretCardTest {
     @get:Rule val rule = createComposeRule()

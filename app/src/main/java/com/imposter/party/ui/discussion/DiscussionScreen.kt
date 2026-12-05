@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
+import com.imposter.party.ui.components.decorBackground
 import com.imposter.party.ui.components.fadingEdges
 import com.imposter.party.ui.theme.LocalReducedMotion
 import com.imposter.party.ui.theme.Motion
@@ -93,7 +94,7 @@ fun DiscussionScreen(game: GameViewModel) {
     val order = GameEngine.speakingOrder(s, phase.round)
     val indexOf = s.players.withIndex().associate { (i, p) -> p.id to i }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
+    Column(Modifier.fillMaxSize().decorBackground(seed = 2).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
         val scroll = rememberScrollState()
         Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

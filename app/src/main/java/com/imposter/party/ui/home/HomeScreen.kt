@@ -4,10 +4,26 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import com.imposter.party.ui.components.fadingEdges
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
+import com.imposter.party.domain.game.SetupValidator
+import com.imposter.party.ui.components.CapHint
+import com.imposter.party.ui.components.CircleIconButton
+import com.imposter.party.ui.components.CrewTokens
+import com.imposter.party.ui.components.RollingNumber
+import com.imposter.party.ui.components.imposterCapHint
+import com.imposter.party.ui.components.nudge
+import com.imposter.party.ui.theme.LocalReducedMotion
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.imposter.party.ui.components.pressScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -131,15 +147,7 @@ fun HomeScreen(
                 }
                 Sus(mood = SusMood.SUS, size = 136.dp, modifier = Modifier.padding(bottom = 10.dp))
             }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${state.imposters}", style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 72.sp), color = TextPrimary)
-                Text(
-                    if (state.players.isEmpty()) "imposter" else "in ${state.players.size}",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = TextPrimary,
-                    modifier = Modifier.padding(bottom = 10.dp),
-                )
-            }
+            ImposterPicker(state.imposters, state.players.size, state.maxImposters, vm::changeImposters)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile(
                     ImposterIcons.Gauge,
@@ -184,6 +192,58 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * The hero's imposter count as a stepper: − and + around the big number, the crew below as tokens
+ * with the imposters in red. At the cap, + gives a nudge and says how many players the next
+ * imposter needs, instead of sitting there disabled.
+ */
+@Composable
+private fun ImposterPicker(imposters: Int, players: Int, max: Int, onChange: (Int) -> Unit) {
+    val shake = remember { Animatable(0f) }
+    var hint by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val reduced = LocalReducedMotion.current
+    val capped = imposters >= max
+    LaunchedEffect(hint) {
+        if (hint) {
+            delay(2600)
+            hint = false
+        }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            CircleIconButton(ImposterIcons.Minus, "Fewer imposters", { onChange(-1) }, container = Color.White, size = 52.dp, enabled = imposters > 1)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RollingNumber(imposters, MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 72.sp))
+                Text(
+                    if (imposters == 1) "imposter" else "imposters",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = TextPrimary,
+                    modifier = Modifier.padding(bottom = 10.dp),
+                )
+            }
+            CircleIconButton(
+                ImposterIcons.Plus,
+                if (capped) "More imposters. ${imposterCapHint(imposters)}" else "More imposters",
+                {
+                    if (!capped) {
+                        onChange(+1)
+                    } else {
+                        hint = true
+                        if (!reduced) scope.launch { nudge(shake) }
+                    }
+                },
+                modifier = Modifier.graphicsLayer { translationX = shake.value.dp.toPx() },
+                container = Color.White,
+                tint = if (capped) TextMuted else TextPrimary,
+                size = 52.dp,
+            )
+        }
+        CrewTokens(players.coerceAtLeast(SetupValidator.MIN_PLAYERS), imposters, onHero = true)
+        CapHint(hint && capped, imposters)
     }
 }
 

@@ -24,6 +24,7 @@
   <a href="#the-story">Story</a> ·
   <a href="#what-you-can-play">Play</a> ·
   <a href="#tech-stack">Tech Stack</a> ·
+  <a href="#download">Download</a> ·
   <a href="#getting-started">Getting Started</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="#status">Status</a> ·
@@ -109,6 +110,17 @@ For Angel, Jeya, Gracelyn, Ares, Albert, TG, Jaron, Ericka, and Nica.
 - **Offline by design:** no `INTERNET` permission, so nothing leaves the phone.
 - **Shared-device secrecy:** secret words are only shown to the player whose turn it is. See [offline and privacy](docs/offline-and-privacy.md).
 - **Tested flows:** tie, revote, final guess, back button and background-hide are covered on device.
+
+---
+
+## Download
+
+The app is called **GETS** on your phone. It's free, a single APK, with no
+account, no ads and no internet needed.
+
+**[Download the latest APK](https://github.com/helenaherrero515/larolaro/releases/latest)**, then follow the [install guide](docs/install.md).
+
+Requires an Android phone or tablet running Android 8.0 or newer.
 
 ---
 

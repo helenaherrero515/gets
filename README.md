@@ -16,7 +16,7 @@
   <a href="https://developer.android.com/training/data-storage/room"><img alt="Room" src="https://img.shields.io/badge/Room-SQLite-3DDC84?style=flat&labelColor=1B3B2A&logo=android&logoColor=white"></a>
   <a href="https://developer.android.com/"><img alt="Android 8.0+" src="https://img.shields.io/badge/Android-API%2026%2B-3DDC84?style=flat&labelColor=1B3B2A&logo=android&logoColor=white"></a>
   <a href="https://junit.org/junit5/"><img alt="JUnit" src="https://img.shields.io/badge/JUnit-Tested-25A162?style=flat&labelColor=1B3B2A&logo=junit5&logoColor=white"></a>
-  <a href="https://github.com/helenaherrero515/larolaro/blob/main/docs/build-and-release.md"><img alt="Gradle" src="https://img.shields.io/badge/Gradle-Build-02303A?style=flat&logo=gradle&logoColor=white"></a>
+  <a href="https://github.com/helenaherrero515/gets/blob/main/docs/build-and-release.md"><img alt="Gradle" src="https://img.shields.io/badge/Gradle-Build-02303A?style=flat&logo=gradle&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -118,7 +118,7 @@ For Angel, Jeya, Gracelyn, Ares, Albert, TG, Jaron, Ericka, and Nica.
 The app is called **GETS** on your phone. It's free, a single APK, with no
 account, no ads and no internet needed.
 
-**[Download the latest APK](https://github.com/helenaherrero515/larolaro/releases/latest)**, then follow the [install guide](docs/install.md).
+**[Download the latest APK](https://github.com/helenaherrero515/gets/releases/latest)**, then follow the [install guide](docs/install.md).
 
 Requires an Android phone or tablet running Android 8.0 or newer.
 
@@ -136,7 +136,7 @@ Requires an Android phone or tablet running Android 8.0 or newer.
 
 ```bash
 # Clone the repository
-git clone https://github.com/helenaherrero515/larolaro.git
+git clone https://github.com/helenaherrero515/gets.git
 cd larolaro
 
 # Run the unit tests

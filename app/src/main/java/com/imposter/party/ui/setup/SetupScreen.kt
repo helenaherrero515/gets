@@ -1,5 +1,21 @@
 package com.imposter.party.ui.setup
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.imposter.party.ui.components.PillTextField
+import com.imposter.party.ui.components.RollingNumber
+import com.imposter.party.ui.components.fadingEdges
+import com.imposter.party.ui.components.popIn
+import com.imposter.party.ui.theme.Motion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +37,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -34,10 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -61,7 +73,6 @@ import com.imposter.party.ui.theme.Accent
 import com.imposter.party.ui.theme.Border
 import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.Danger
-import com.imposter.party.ui.theme.InputFill
 import com.imposter.party.ui.theme.NavInactive
 import com.imposter.party.ui.theme.Orange
 import com.imposter.party.ui.theme.Pink
@@ -82,8 +93,9 @@ fun SetupScreen(
     val form = state.form
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
+        val scroll = rememberScrollState()
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+            Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -108,8 +120,17 @@ fun SetupScreen(
         }
 
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            blockingReason(state)?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = TextMuted, modifier = Modifier.align(Alignment.CenterHorizontally))
+            val reason = blockingReason(state)
+            AnimatedVisibility(
+                visible = reason != null,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                enter = fadeIn(tween(Motion.SHORT)) + expandVertically(tween(Motion.SHORT, easing = Motion.EaseOut)),
+                exit = fadeOut(tween(Motion.PRESS)) + shrinkVertically(tween(Motion.SHORT, easing = Motion.EaseOut)),
+            ) {
+                // Keeps showing the last reason while it leaves.
+                var last by remember { mutableStateOf("") }
+                if (reason != null) last = reason
+                Text(last, style = MaterialTheme.typography.bodySmall, color = TextMuted)
             }
             PrimaryButton(
                 "Deal the cards",
@@ -144,6 +165,8 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) =
 @Composable
 private fun Players(state: SetupUiState, vm: SetupViewModel) {
     val form = state.form
+    // Names already there when the screen opened appear quietly; only new arrivals pop in.
+    val initialPlayers = remember { form.players.toSet() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionHeader("Players", ImposterIcons.Users, Pink) {
             Text("${form.players.size}/20", style = MaterialTheme.typography.titleSmall, color = TextMuted)
@@ -151,43 +174,30 @@ private fun Players(state: SetupUiState, vm: SetupViewModel) {
         if (form.players.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 form.players.forEachIndexed { i, name ->
-                    PlayerChip(
-                        name = name,
-                        index = i,
-                        editing = form.editingIndex == i,
-                        onEdit = { vm.startEditing(i) },
-                        onRemove = { vm.removePlayer(i) },
-                    )
+                    key(name) {
+                        PlayerChip(
+                            name = name,
+                            index = i,
+                            editing = form.editingIndex == i,
+                            onEdit = { vm.startEditing(i) },
+                            onRemove = { vm.removePlayer(i) },
+                            modifier = if (name in initialPlayers) Modifier else Modifier.popIn(from = 0.6f),
+                        )
+                    }
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val editing = form.editingIndex != null
-            BasicTextField(
+            PillTextField(
                 value = form.nameInput,
                 onValueChange = vm::onNameInput,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
-                cursorBrush = SolidColor(Accent),
+                placeholder = if (editing) "Rename player" else "Add a player name",
+                contentDescription = if (editing) "Rename player" else "New player name",
+                isError = state.inputError != null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { vm.submitName() }),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp)
-                    .semantics { contentDescription = if (editing) "Rename player" else "New player name" },
-                decorationBox = { inner ->
-                    Box(
-                        Modifier.fillMaxSize().clip(CircleShape).background(InputFill)
-                            .border(2.dp, if (state.inputError != null) Danger else Border, CircleShape)
-                            .padding(horizontal = 20.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        if (form.nameInput.isEmpty()) {
-                            Text(if (editing) "Rename player" else "Add a player name", style = MaterialTheme.typography.bodyLarge, color = NavInactive)
-                        }
-                        inner()
-                    }
-                },
+                modifier = Modifier.weight(1f),
             )
             if (editing) CircleIconButton(ImposterIcons.Close, "Cancel rename", vm::cancelEditing, container = SurfaceRaised, size = 52.dp)
             CircleIconButton(
@@ -199,17 +209,26 @@ private fun Players(state: SetupUiState, vm: SetupViewModel) {
                 enabled = form.nameInput.isNotBlank() && state.inputError == null,
             )
         }
-        state.inputError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Danger) }
+        AnimatedVisibility(
+            visible = state.inputError != null,
+            enter = fadeIn(tween(Motion.SHORT)) + expandVertically(tween(Motion.SHORT, easing = Motion.EaseOut)),
+            exit = fadeOut(tween(Motion.PRESS)) + shrinkVertically(tween(Motion.SHORT, easing = Motion.EaseOut)),
+        ) {
+            var last by remember { mutableStateOf("") }
+            state.inputError?.let { last = it }
+            Text(last, style = MaterialTheme.typography.bodySmall, color = Danger)
+        }
     }
 }
 
 @Composable
-private fun PlayerChip(name: String, index: Int, editing: Boolean, onEdit: () -> Unit, onRemove: () -> Unit) {
+private fun PlayerChip(name: String, index: Int, editing: Boolean, onEdit: () -> Unit, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+    val ring by animateColorAsState(if (editing) Accent else Card, Motion.fade(), label = "chipRing")
     Row(
-        Modifier
+        modifier
             .clip(CircleShape)
             .background(Card)
-            .border(2.dp, if (editing) Accent else Card, CircleShape)
+            .border(2.dp, ring, CircleShape)
             .padding(start = 5.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -226,24 +245,26 @@ private fun PlayerChip(name: String, index: Int, editing: Boolean, onEdit: () ->
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImposterStepper(imposters: Int, players: Int, max: Int, onChange: (Int) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        IconChip(ImposterIcons.Mask, Primary, 40.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        IconChip(ImposterIcons.Mask, Primary, 36.dp)
+        Column(Modifier.weight(1f).padding(start = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle("Imposters")
             val civilians = (players - imposters).coerceAtLeast(0)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Wraps the second pill onto its own line at large font sizes instead of clipping it.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 InfoPill(ImposterIcons.Users, "$civilians", Pink)
                 InfoPill(ImposterIcons.Flag, "max $max", Orange)
             }
         }
         CircleIconButton(ImposterIcons.Minus, "Fewer imposters", { onChange(-1) }, container = SurfaceRaised, enabled = imposters > 1)
-        Text("$imposters", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.widthIn(min = 28.dp))
+        RollingNumber(imposters, MaterialTheme.typography.headlineLarge, Modifier.widthIn(min = 28.dp))
         CircleIconButton(ImposterIcons.Plus, "More imposters", { onChange(+1) }, container = Primary, enabled = imposters < max)
     }
 }

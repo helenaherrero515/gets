@@ -1,6 +1,12 @@
 package com.imposter.party.ui.scoreboard
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import com.imposter.party.ui.components.fadingEdges
 import androidx.compose.foundation.background
+import com.imposter.party.ui.components.ImposterDialog
+import com.imposter.party.ui.components.enterStagger
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,11 +20,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +61,6 @@ import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.Success
 import com.imposter.party.ui.theme.TextMuted
-import com.imposter.party.ui.theme.TextSecondary
 import com.imposter.party.ui.theme.Warning
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -87,8 +90,10 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
     var confirmClear by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<GameHistoryEntity?>(null) }
 
+    val scroll = rememberScrollState()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        // Scrolled content fades out under the status bar; the nav bar has its own fade at the bottom.
+        Modifier.fillMaxSize().fadingEdges(scroll, top = 16.dp, bottom = 0.dp, topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).verticalScroll(scroll)
             .padding(start = 20.dp, end = 20.dp, bottom = BottomNavHeight + 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -120,7 +125,7 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(vertical = 6.dp)) {
                 board.forEachIndexed { i, p ->
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                        Modifier.enterStagger(i).fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -143,9 +148,9 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
 
         if (history.isNotEmpty()) {
             SectionHeader("Recent games", ImposterIcons.Flag, Pink)
-            history.take(30).forEach { h ->
+            history.take(30).forEachIndexed { i, h ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Card)
+                    Modifier.enterStagger(board.size + i).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Card)
                         .clickable(role = Role.Button, onClickLabel = "Show game details") { open = h }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -168,34 +173,38 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
     }
 
     if (confirmClear) {
-        AlertDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text("Clear scores and history?") },
-            text = { Text("Every player's points and all past games will be deleted from this phone. This can't be undone.") },
-            confirmButton = { TextButton(onClick = { vm.clearAll(); confirmClear = false }) { Text("Clear") } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Keep") } },
+        ImposterDialog(
+            title = "Clear scores and history?",
+            text = "Every player's points and all past games will be deleted from this phone. This can't be undone.",
+            confirmLabel = "Clear",
+            onConfirm = { vm.clearAll(); confirmClear = false },
+            dismissLabel = "Keep",
+            onDismiss = { confirmClear = false },
+            destructive = true,
         )
     }
 
     open?.let { entry ->
         val s = vm.detail(entry)
-        AlertDialog(
-            onDismissRequest = { open = null },
-            title = { Text("${entry.mainWord} / ${entry.clueWord}") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val result = (s?.phase as? GamePhase.Finished)?.result
-                    Text(if (entry.winner == "CIVILIANS") "Civilians won" else "Imposters won", color = if (entry.winner == "CIVILIANS") Success else Warning)
-                    s?.players?.forEach { p ->
-                        val imposter = s.assignments[p.id]?.role == PlayerRole.IMPOSTER
-                        Text(
-                            "${p.name}${if (imposter) " · imposter" else ""}  +${result?.pointsEarned?.get(p.id) ?: 0}",
-                            color = if (imposter) Warning else TextSecondary,
-                        )
-                    }
+        val civ = entry.winner == "CIVILIANS"
+        ImposterDialog(
+            title = "${entry.mainWord} / ${entry.clueWord}",
+            text = if (civ) "Civilians won" else "Imposters won",
+            mood = SusMood.HAPPY,
+            confirmLabel = "Close",
+            onConfirm = { open = null },
+            onDismiss = { open = null },
+        ) {
+            val result = (s?.phase as? GamePhase.Finished)?.result
+            s?.players?.forEachIndexed { i, p ->
+                val imposter = s.assignments[p.id]?.role == PlayerRole.IMPOSTER
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PlayerAvatar(p.name, i, size = 32.dp)
+                    Text(p.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    if (imposter) InfoPill(ImposterIcons.Mask, "imposter", Warning)
+                    Text("+${result?.pointsEarned?.get(p.id) ?: 0}", style = MaterialTheme.typography.titleSmall, color = Success)
                 }
-            },
-            confirmButton = { TextButton(onClick = { open = null }) { Text("Close") } },
-        )
+            }
+        }
     }
 }

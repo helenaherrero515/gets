@@ -1,6 +1,13 @@
 package com.imposter.party.ui.settings
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import com.imposter.party.ui.components.fadingEdges
 import androidx.compose.foundation.background
+import com.imposter.party.ui.components.ImposterDialog
+import com.imposter.party.ui.components.RollingNumber
+import com.imposter.party.ui.components.enterStagger
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,12 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,7 +63,6 @@ import com.imposter.party.ui.components.SecondaryButton
 import com.imposter.party.ui.components.SegmentedControl
 import com.imposter.party.ui.theme.Border
 import com.imposter.party.ui.theme.Card
-import com.imposter.party.ui.theme.Danger
 import com.imposter.party.ui.theme.Orange
 import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.theme.Primary
@@ -89,26 +93,28 @@ fun SettingsScreen(onReset: () -> Unit, vm: SettingsViewModel = viewModel(factor
     val g = s.defaultGame
     var confirmReset by remember { mutableStateOf(false) }
 
+    val scroll = rememberScrollState()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        // Scrolled content fades out under the status bar; the nav bar has its own fade at the bottom.
+        Modifier.fillMaxSize().fadingEdges(scroll, top = 16.dp, bottom = 0.dp, topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).verticalScroll(scroll)
             .padding(start = 20.dp, end = 20.dp, bottom = BottomNavHeight + 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         HeroTitle("Settings", Lavender, SusMood.SUS)
 
-        Group("Feel", ImposterIcons.Sparkle, Pink) {
+        Group(Modifier.enterStagger(0), "Feel", ImposterIcons.Sparkle, Pink) {
             Toggle(ImposterIcons.Volume, Primary, "Sound", "Cute blips and pops", s.soundEnabled) { on -> vm.update { it.copy(soundEnabled = on) } }
             Toggle(ImposterIcons.Vibrate, Orange, "Haptics", "Buzz on reveal and timer", s.hapticsEnabled) { on -> vm.update { it.copy(hapticsEnabled = on) } }
             Toggle(ImposterIcons.Waves, Primary, "Reduce motion", "Fewer animations", s.reducedMotion) { on -> vm.update { it.copy(reducedMotion = on) } }
             Toggle(ImposterIcons.Smile, Pink, "Meme reactions", "\"MALI!\" on wrong calls", s.memeReactions) { on -> vm.update { it.copy(memeReactions = on) } }
         }
 
-        Group("New game defaults", ImposterIcons.PlayFilled, Primary) {
+        Group(Modifier.enterStagger(1), "New game defaults", ImposterIcons.PlayFilled, Primary) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconChip(ImposterIcons.Mask, Primary, 36.dp)
                 Text("Imposters", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(start = 12.dp))
                 CircleIconButton(ImposterIcons.Minus, "Fewer imposters", { vm.updateGame { it.copy(imposterCount = (it.imposterCount - 1).coerceAtLeast(1)) } }, container = SurfaceRaised, enabled = g.imposterCount > 1)
-                Text("${g.imposterCount}", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 14.dp))
+                RollingNumber(g.imposterCount, MaterialTheme.typography.headlineSmall, Modifier.padding(horizontal = 14.dp))
                 val max = SetupValidator.maxImposters(SetupValidator.MAX_PLAYERS)
                 CircleIconButton(ImposterIcons.Plus, "More imposters", { vm.updateGame { it.copy(imposterCount = (it.imposterCount + 1).coerceAtMost(max)) } }, container = Primary, enabled = g.imposterCount < max)
             }
@@ -122,7 +128,7 @@ fun SettingsScreen(onReset: () -> Unit, vm: SettingsViewModel = viewModel(factor
             Toggle(ImposterIcons.Flag, Primary, "Final guess", "Caught imposter guesses once", g.finalGuessEnabled) { on -> vm.updateGame { it.copy(finalGuessEnabled = on) } }
         }
 
-        Group("Data", ImposterIcons.Database, Orange) {
+        Group(Modifier.enterStagger(2), "Data", ImposterIcons.Database, Orange) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 InfoPill(ImposterIcons.Phone, "On this phone", Primary)
                 InfoPill(ImposterIcons.Shield, "No internet", Pink)
@@ -130,7 +136,7 @@ fun SettingsScreen(onReset: () -> Unit, vm: SettingsViewModel = viewModel(factor
             SecondaryButton("Reset all local data", { confirmReset = true }, leadingIcon = ImposterIcons.Trash, height = 56.dp)
         }
 
-        Group("About", ImposterIcons.Info, Primary) {
+        Group(Modifier.enterStagger(3), "About", ImposterIcons.Info, Primary) {
             Text("GETS ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
             Text(
                 "Nunito font © The Nunito Project Authors (OFL 1.1)",
@@ -141,24 +147,23 @@ fun SettingsScreen(onReset: () -> Unit, vm: SettingsViewModel = viewModel(factor
     }
 
     if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            title = { Text("Reset all local data?") },
-            text = { Text("Scores, history, your custom words and categories, any saved game and all settings will be deleted. Built-in words stay. This can't be undone.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmReset = false
-                    vm.resetAll(onReset)
-                }) { Text("Reset", color = Danger) }
+        ImposterDialog(
+            title = "Reset all local data?",
+            text = "Scores, history, your custom words and categories, any saved game and all settings will be deleted. Built-in words stay. This can't be undone.",
+            confirmLabel = "Reset",
+            onConfirm = {
+                confirmReset = false
+                vm.resetAll(onReset)
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Keep") } },
+            dismissLabel = "Keep",
+            onDismiss = { confirmReset = false },
+            destructive = true,
         )
-    }
-}
+    }}
 
 @Composable
-private fun Group(title: String, icon: ImageVector, tint: Color, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun Group(modifier: Modifier, title: String, icon: ImageVector, tint: Color, content: @Composable () -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionHeader(title, icon, tint)
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(16.dp),

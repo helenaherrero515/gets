@@ -51,9 +51,13 @@ and labels use 700–800.
 | Pill buttons | Fully rounded, 60–62dp tall |
 | Primary button | `primary` fill, white label, with a darker inner bottom edge: inset 0 −4 to −5dp black at 22% (pressable look). It compresses on press. Hero buttons also get a soft `primary` glow below |
 | Secondary button | `surfaceRaised` fill, same pill shape, no edge |
+| Danger button | `danger` fill, white label (6.5:1), same pressable edge. Destructive confirms only: leave a game, clear, reset, delete |
+| Circle buttons | 44–52dp. On a `primary` fill the icon is white, never ink (ink on violet is about 3:1; white is 5.7:1) |
 | Chips | 44dp tall, radius 22, 2dp border; selected = `primary` fill and border |
-| Segmented control | `track` container, padding 4; selected segment `primary` fill with a white label |
-| Secret card | 300 × 380dp, radius 36, 3dp `border` stroke, `cardDots` pattern, deep drop shadow |
+| Segmented control | `track` container, padding 4; a `primary` thumb slides to the selected segment, which has a white label |
+| Secret card | 300 × 380dp, radius 36, 3dp `border` stroke, `cardDots` pattern, deep drop shadow. Sus is pinned to the top, so it sits in exactly the same spot on both roles' cards; the text is centred below it. The vote hand-off uses the same frame as a sealed ballot |
+| Inputs | `PillTextField`: pill, 52–60dp, white fill, 2dp `border`; `accent` border and a soft halo while focused, `danger` on error |
+| Dialogs | `ImposterDialog`: white card, radius 32, Sus, centred title and text, actions stacked full width (confirm on top, `Danger button` when destructive). No stock Material dialogs |
 | Cards | Corner radius 24–36dp (24 for list cards, 36 for the Secret Card and hero cards) |
 | Touch targets | At least 44dp |
 
@@ -121,24 +125,50 @@ and very little copy.
 - **Icons instead of sentences**: `SectionHeader` (icon chip + title),
   `IconChip`, and `InfoPill` (icon + a number or one word). Rule of thumb: if
   a line only reports a setting or a count, make it a pill.
-- **Bottom bar**: a floating white bar with rounded corners. The selected tab
-  gets a soft violet tile and its icon lifts and tilts. Play is a raised round
-  button with a white ring. The bar slides away as a whole during a game.
+- **Bottom bar**: a floating white bar with rounded corners. One soft violet
+  tile slides to the selected tab (passing under Play when it crosses it) and
+  the tab's icon lifts and tilts. Play is a raised round button with a white
+  ring. The bar slides away as a whole during a game.
 
 ## Motion
 
+Tokens live in `ui/theme/Motion.kt`, reusable modifiers in
+`ui/components/MotionModifiers.kt`.
+
+- **Curves.** Entrances and anything answering a tap use `Motion.EaseOut`
+  (cubic-bezier 0.23, 1, 0.32, 1): it moves at once and settles softly.
+  Movement across the screen uses `Motion.EaseInOut`; bars sliding in from an
+  edge use `Motion.EaseDrawer`. Never ease-in: it feels slow to respond.
+- **Durations.** UI feedback stays under 300 ms (`PRESS` 110, `SHORT` 180,
+  `MEDIUM` 260). Only rare moments run longer: the card flip, the vote verdict
+  and the win. Exits are quicker than entrances.
+- **Springs.** `Motion.press()` (no bounce) for press feedback,
+  `Motion.snappy()` for sliding thumbs and tiles, `Motion.bouncy()` for rare
+  pops.
+- **Never from nothing.** Pops start at 60–90% scale with a fade, not zero.
+
 | Where | What |
 | --- | --- |
-| Opening | `ui/intro/IntroAnimation.kt`: outline traced from the SVG path, pop with rings and confetti, SUS → SHOCK → WINK, title letters spring in, orange underline. Tap to skip |
+| Opening | `ui/intro/IntroAnimation.kt`: outline traced from the SVG path, pop with rings and confetti, SUS → SHOCK → WINK, title letters spring in, orange underline. Tap to skip. As it lifts away it opens `LocalEntranceGate`, so Home's cards cascade in instead of finishing unseen beneath it |
 | Sus | `ui/mascot/Sus.kt`: body, eyes and mouth layers. SUS floats, blinks and side-eyes; HAPPY hops; SHOCK jumps then trembles; WINK tilts and sways. A mood change squashes and stretches |
-| Screens | Slide + fade forward, reversed on Back; tabs cross-fade |
-| Controls | Buttons scale on press and their bottom edge compresses; chips and segments animate colour |
-| Lists | `Modifier.enterStagger(index)`: fade and rise |
-| Votes | Bars grow in, staggered |
-| Cards | Reveal pops in. **Hiding is instant**, with no fade, for privacy |
+| Screens | Drilling in (Home → Setup) slides a tenth of the width and fades; Back reverses it. Between scenes of a game (deal, clues, vote, final guess, results) a fade-through: the old screen fades out in 110 ms and the next settles in from 94%. Tabs cross-fade. The bottom bar slides away as a whole during a game |
+| Buttons | Shrink to 97% on press while the dark bottom edge compresses from 5 to 2dp and the label travels down with it. Enabling or disabling fades |
+| Selection | Segmented controls slide their thumb; the white labels are a second layer clipped to the thumb, so text turns white exactly as the thumb passes. The bottom bar slides one tile between tabs. Chips and ballot rows fade their colours; the ballot's check springs out of its ring |
+| Numbers | `RollingNumber`: a stepper's count rolls up when it grows and down when it shrinks. Vote counts tick up with their bars |
+| Inputs | Focus fades in a violet border and halo; the placeholder dims so the cursor stays clear |
+| Lists | `Modifier.enterStagger(index)`: fade and a 14dp rise, 40 ms apart (capped). `Modifier.popIn()` for hero elements and new player chips. Decorative: they never block a tap |
+| Scrolling | `Modifier.fadingEdges(state)`: content fades at an edge that has more to scroll, instead of a hard cut above a pinned button, and under the status bar on screens that scroll beneath it |
+| Cards | Revealing turns the card over in 3D (spring, about 300 ms to flat with a slight overshoot), lifting mid-turn. The secret face is only composed once the card is past edge-on, and the tip under it fades in with the face. Identical for both roles. **Hiding is instant**, with no animation, for privacy. The next player's name rises in |
+| Vote reveal | Staged like a game show: "The votes are in…", the bars grow while the counts tick up, then the verdict pops in (`VERDICT_LANDS_MS`) and Sus reacts. Everything is in the layout from the start, so nothing jumps and TalkBack reads it at once. A wrong vote's "MALI!" waits for the verdict and is skipped if the players have already moved on. Ballots swap without a cross-fade, so a locked-in vote never lingers |
+| Timer | The ring sweeps continuously (one linear animation over the time left, read only when drawing); the last ten seconds pulse; the ring shakes once at zero. The card eases to its new height when the ring appears |
+| Results | Sus pops in, the cards cascade, the bars grow, then `ConfettiBurst` fires once from both sides (about 2.6 s, draw phase only). All of it waits until a "MALI!" card is closed |
+| Dialogs | Grow from 92% with a fade, from the centre (dialogs aren't anchored to a trigger). "MALI!" bounces in and the word shakes its head |
 
 Looping animations must be read only inside `graphicsLayer {}` or a draw
-lambda, never in composition. Everything checks `LocalReducedMotion`.
+lambda, never in composition. Everything checks `LocalReducedMotion`. With
+Reduce motion on, movement stops but cross-fades stay, because they help you
+follow what changed: screens and the bottom bar fade, the card and numbers swap
+in place, and there is no intro, stagger, pop or confetti.
 
 ## Sound
 

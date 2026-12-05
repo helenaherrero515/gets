@@ -1,6 +1,14 @@
 package com.imposter.party.ui.home
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import com.imposter.party.ui.components.fadingEdges
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.remember
+import com.imposter.party.ui.components.pressScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -98,7 +106,9 @@ fun HomeScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val d = state.defaults
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = BottomNavHeight + 24.dp)) {
+    val scroll = rememberScrollState()
+    // Scrolled content fades out under the status bar; the nav bar has its own fade at the bottom.
+    Column(Modifier.fillMaxSize().fadingEdges(scroll, top = 16.dp, bottom = 0.dp, topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).verticalScroll(scroll).padding(bottom = BottomNavHeight + 24.dp)) {
         Hero(Pink) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("GETS", style = MaterialTheme.typography.displaySmall, color = TextPrimary, modifier = Modifier.weight(1f))
@@ -142,17 +152,17 @@ fun HomeScreen(
         }
 
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(Modifier.enterStagger(0), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryButton(
-                    "Start game",
-                    onClick = { if (state.canQuickStart) onStartGame(state.players, state.imposters) else onEditSetup() },
-                    modifier = Modifier.weight(1.2f),
-                    height = 60.dp,
-                    leadingIcon = ImposterIcons.PlayFilled,
-                )
+            // A game cut short comes first, and owns the only primary button on the screen.
+            savedGame?.let { ResumeCard(it, onResume, onDiscard, Modifier.enterStagger(0)) }
+            Row(Modifier.enterStagger(if (savedGame != null) 1 else 0), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val start = { if (state.canQuickStart) onStartGame(state.players, state.imposters) else onEditSetup() }
+                if (savedGame == null) {
+                    PrimaryButton("Start game", onClick = start, modifier = Modifier.weight(1.2f), height = 60.dp, leadingIcon = ImposterIcons.PlayFilled)
+                } else {
+                    SecondaryButton("Start game", onClick = start, modifier = Modifier.weight(1.2f), leadingIcon = ImposterIcons.PlayFilled)
+                }
                 SecondaryButton("Edit setup", onEditSetup, modifier = Modifier.weight(1f))
             }
-            savedGame?.let { ResumeCard(it, onResume, onDiscard) }
             PlayerRail(state.players, onEditSetup, Modifier.enterStagger(1))
             Box(Modifier.enterStagger(2)) { VaultCard(state.pairCount, state.categories.size, onOpenVault) }
             state.leader?.let { leader ->
@@ -222,8 +232,10 @@ private fun VaultCard(pairs: Int, categories: Int, onOpen: () -> Unit) {
                 InfoPill(ImposterIcons.Grid, "$categories", Primary)
             }
             Spacer(Modifier.height(8.dp))
+            val interaction = remember { MutableInteractionSource() }
             Box(
-                Modifier.clip(CircleShape).background(Primary).clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 20.dp, vertical = 10.dp),
+                Modifier.pressScale(interaction, 0.95f).clip(CircleShape).background(Primary)
+                    .clickable(interaction, ripple(), role = Role.Button, onClick = onOpen).padding(horizontal = 20.dp, vertical = 10.dp),
             ) { Text("Open vault", style = MaterialTheme.typography.titleSmall, color = Color.White) }
         }
     }
@@ -241,7 +253,7 @@ private fun MiniCard(text: String, fill: Color, ink: Color, angle: Float, modifi
 
 /** A game interrupted by an accidental close (issue #4). */
 @Composable
-private fun ResumeCard(saved: GameSession, onResume: () -> Unit, onDiscard: () -> Unit) {
+private fun ResumeCard(saved: GameSession, onResume: () -> Unit, onDiscard: () -> Unit, modifier: Modifier = Modifier) {
     val where = when (val p = saved.phase) {
         is GamePhase.CardDistribution -> "Card ${p.currentIndex + 1}/${saved.players.size}"
         is GamePhase.Discussion -> "Round ${p.round}"
@@ -251,7 +263,7 @@ private fun ResumeCard(saved: GameSession, onResume: () -> Unit, onDiscard: () -
         is GamePhase.Finished -> "Finished"
     }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).border(2.dp, Accent, RoundedCornerShape(28.dp)).padding(16.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).border(2.dp, Accent, RoundedCornerShape(28.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -1,6 +1,23 @@
 package com.imposter.party.ui.discussion
 
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import com.imposter.party.ui.components.fadingEdges
+import com.imposter.party.ui.theme.LocalReducedMotion
+import com.imposter.party.ui.theme.Motion
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +94,8 @@ fun DiscussionScreen(game: GameViewModel) {
     val indexOf = s.players.withIndex().associate { (i, p) -> p.id to i }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pill("Round ${phase.round} · Clues")
                 Spacer(Modifier.weight(1f))
@@ -117,6 +135,8 @@ fun DiscussionScreen(game: GameViewModel) {
 /**
  * Optional clue timer: Off / 30 / 45 / 60 / 90 s. Counts against the elapsed-realtime clock, so it
  * keeps time through rotation and backgrounding. Cues at zero with sound and/or haptics per settings.
+ * The ring sweeps continuously (animated over the time left, read only when drawing) rather than
+ * ticking; the last ten seconds pulse, and the ring shakes once at zero.
  */
 @Composable
 private fun ClueTimer(key: Int, default: Int?) {
@@ -127,7 +147,12 @@ private fun ClueTimer(key: Int, default: Int?) {
     var remaining by rememberSaveable(key) { mutableLongStateOf(total) }
     var endsAt by rememberSaveable(key) { mutableLongStateOf(0L) }
     val feedback = LocalFeedback.current
+    val reduced = LocalReducedMotion.current
+    val sweep = remember(key) { Animatable(1f) }
+    val pulse = remember { Animatable(1f) }
+    val shake = remember { Animatable(0f) }
 
+    // Text and alarm: checked five times a second.
     LaunchedEffect(running, endsAt) {
         while (running) {
             remaining = (endsAt - SystemClock.elapsedRealtime()).coerceAtLeast(0)
@@ -136,6 +161,32 @@ private fun ClueTimer(key: Int, default: Int?) {
                 feedback.alarm()
             }
             delay(200)
+        }
+    }
+    // Ring: one linear sweep over whatever time is left; snaps to the exact spot on pause/reset.
+    LaunchedEffect(running, endsAt, total) {
+        if (total == 0L) return@LaunchedEffect
+        val left = if (running) (endsAt - SystemClock.elapsedRealtime()).coerceAtLeast(0) else remaining
+        sweep.snapTo(left.toFloat() / total)
+        if (running && left > 0) sweep.animateTo(0f, tween(left.toInt(), easing = LinearEasing))
+    }
+    val seconds = ((remaining + 999) / 1000).toInt()
+    val warn = seconds <= 10
+    // A heartbeat on each of the last ten seconds.
+    LaunchedEffect(seconds, running) {
+        if (running && warn && seconds > 0 && !reduced) {
+            pulse.snapTo(1.1f)
+            pulse.animateTo(1f, tween(420, easing = Motion.EaseOut))
+        }
+    }
+    // Time's up: a short shake of the ring alongside the alarm.
+    val timeUp = total > 0 && remaining == 0L
+    LaunchedEffect(timeUp) {
+        if (timeUp && !reduced) {
+            shake.animateTo(0f, keyframes {
+                durationMillis = 520
+                -7f at 60; 7f at 150; -5f at 240; 5f at 330; -2f at 420
+            })
         }
     }
 
@@ -154,48 +205,63 @@ private fun ClueTimer(key: Int, default: Int?) {
                 remaining = (options[it] ?: 0) * 1000L
             },
         )
-        if (total > 0) {
-            val seconds = ((remaining + 999) / 1000).toInt()
-            val warn = seconds <= 10
-            val sweep = remaining.toFloat() / total
-            Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val w = 12.dp.toPx()
-                    val arc = Size(size.width - w, size.height - w)
-                    val topLeft = Offset(w / 2, w / 2)
-                    drawArc(Track, -90f, 360f, false, topLeft, arc, style = Stroke(w))
-                    drawArc(if (warn) Warning else Accent, -90f, 360f * sweep, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round))
-                }
-                Text(
-                    "%d:%02d".format(seconds / 60, seconds % 60),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = if (warn) Warning else MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$seconds seconds left" },
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                CircleIconButton(ImposterIcons.Reset, "Reset timer", {
-                    running = false
-                    remaining = total
-                }, container = SurfaceRaised, size = 52.dp)
-                CircleIconButton(
-                    if (running) ImposterIcons.Pause else ImposterIcons.Play,
-                    if (running) "Pause timer" else "Start timer",
-                    {
-                        if (running) {
-                            running = false
-                        } else if (remaining > 0) {
-                            endsAt = SystemClock.elapsedRealtime() + remaining
-                            running = true
+        // The card eases to its new height when the ring appears or goes away.
+        AnimatedContent(
+            targetState = total > 0,
+            transitionSpec = {
+                if (reduced) EnterTransition.None togetherWith ExitTransition.None
+                else fadeIn(tween(Motion.MEDIUM, delayMillis = 60, easing = Motion.EaseOut)) togetherWith fadeOut(tween(90)) using
+                    SizeTransform { _, _ -> tween(Motion.MEDIUM, easing = Motion.EaseOut) }
+            },
+            label = "timerBody",
+        ) { on ->
+            if (on) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    val ringColor by animateColorAsState(if (warn) Warning else Accent, Motion.fade(Motion.MEDIUM), label = "ring")
+                    Box(Modifier.size(150.dp).graphicsLayer { rotationZ = shake.value }, contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val w = 12.dp.toPx()
+                            val arc = Size(size.width - w, size.height - w)
+                            val topLeft = Offset(w / 2, w / 2)
+                            drawArc(Track, -90f, 360f, false, topLeft, arc, style = Stroke(w))
+                            drawArc(ringColor, -90f, 360f * sweep.value, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round))
                         }
-                    },
-                    container = Primary,
-                    size = 52.dp,
-                    enabled = running || remaining > 0,
-                )
+                        Text(
+                            "%d:%02d".format(seconds / 60, seconds % 60),
+                            style = MaterialTheme.typography.displayMedium,
+                            color = if (warn) Warning else MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier
+                                .graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }
+                                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$seconds seconds left" },
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        CircleIconButton(ImposterIcons.Reset, "Reset timer", {
+                            running = false
+                            remaining = total
+                        }, container = SurfaceRaised, size = 52.dp)
+                        CircleIconButton(
+                            if (running) ImposterIcons.Pause else ImposterIcons.Play,
+                            if (running) "Pause timer" else "Start timer",
+                            {
+                                if (running) {
+                                    // Stop exactly where the ring is, not up to 200ms back.
+                                    remaining = (endsAt - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+                                    running = false
+                                } else if (remaining > 0) {
+                                    endsAt = SystemClock.elapsedRealtime() + remaining
+                                    running = true
+                                }
+                            },
+                            container = Primary,
+                            size = 52.dp,
+                            enabled = running || remaining > 0,
+                        )
+                    }
+                }
+            } else {
+                Text("No rush.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
             }
-        } else {
-            Text("No rush.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
         }
     }
 }

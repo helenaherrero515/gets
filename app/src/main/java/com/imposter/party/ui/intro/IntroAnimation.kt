@@ -45,6 +45,7 @@ import com.imposter.party.ui.mascot.SusBodyPath
 import com.imposter.party.ui.mascot.SusMood
 import com.imposter.party.ui.theme.Accent
 import com.imposter.party.ui.theme.Background
+import com.imposter.party.ui.theme.Motion
 import com.imposter.party.ui.theme.Orange
 import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.theme.Primary
@@ -61,11 +62,12 @@ import kotlin.math.sin
  * 1. A violet pen traces Sus's outline from the SVG body path.
  * 2. The body fills in with a bouncy pop while two rings and a burst of confetti shoot outwards.
  * 3. Sus acts: side-eye (SUS), gets spotted (SHOCK), then plays it cool (WINK).
- * 4. "Imposter" springs in letter by letter and an orange underline swooshes beneath it.
- * 5. Everything lifts away as the background fades to reveal Home.
+ * 4. "GETS" springs in letter by letter and an orange underline swooshes beneath it.
+ * 5. Everything lifts away as the background fades to reveal Home. [onLeaving] fires as that
+ *    starts, so Home's cards can cascade in underneath instead of having finished unseen.
  */
 @Composable
-fun IntroAnimation(onFinished: () -> Unit) {
+fun IntroAnimation(onFinished: () -> Unit, onLeaving: () -> Unit = {}) {
     val outline = remember { Animatable(0f) }
     val fill = remember { Animatable(0f) }
     val pop = remember { Animatable(0.6f) }
@@ -96,7 +98,8 @@ fun IntroAnimation(onFinished: () -> Unit) {
         mood = SusMood.WINK
         underline.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
         delay(520)
-        leave.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
+        onLeaving()
+        leave.animateTo(1f, tween(320, easing = Motion.EaseOut))
         onFinished()
     }
 

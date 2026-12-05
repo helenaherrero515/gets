@@ -1,12 +1,9 @@
 package com.imposter.party.ui.components
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -25,12 +22,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
@@ -52,7 +46,6 @@ import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.TextMuted
 import com.imposter.party.ui.theme.TextPrimary
-import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -142,24 +135,7 @@ fun InfoPill(icon: ImageVector, text: String, tint: Color = Primary, modifier: M
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-        Text(text, style = MaterialTheme.typography.labelSmall, color = TextMuted)
-    }
-}
-
-/**
- * Entrance animation for list items and cards: fade + rise, staggered by [index].
- * Does nothing with Reduce motion on.
- */
-fun Modifier.enterStagger(index: Int): Modifier = composed {
-    if (LocalReducedMotion.current) return@composed this
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        delay(index * 55L)
-        progress.animateTo(1f, spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow))
-    }
-    graphicsLayer {
-        alpha = progress.value.coerceIn(0f, 1f)
-        translationY = (1f - progress.value) * 24.dp.toPx()
+        Text(text, style = MaterialTheme.typography.labelSmall, color = TextMuted, maxLines = 1, softWrap = false)
     }
 }
 
@@ -188,10 +164,12 @@ fun HeroBackdrop(color: Color, modifier: Modifier = Modifier) {
                 )
             }
         }
-        // Clouds drifting sideways.
+        // Clouds drift along the band just above the scalloped edge, where no hero puts content,
+        // so they never sit on a title, the status bar or the card progress.
         val sway = sin(drift * 2 * PI.toFloat())
-        cloud(Offset(w * 0.10f + sway * 14.dp.toPx(), h * 0.30f), 13.dp.toPx())
-        cloud(Offset(w * 0.90f - sway * 18.dp.toPx(), h * 0.20f), 10.dp.toPx())
+        // Drawn before the scallops, so they peek up from behind the horizon.
+        cloud(Offset(w * 0.09f + sway * 12.dp.toPx(), h - 28.dp.toPx()), 11.dp.toPx())
+        cloud(Offset(w * 0.88f - sway * 14.dp.toPx(), h - 33.dp.toPx()), 9.dp.toPx())
         // Cloud-shaped bottom edge in the page colour.
         val base = com.imposter.party.ui.theme.Background
         val radii = listOf(30.dp, 22.dp, 34.dp, 26.dp).map { it.toPx() }

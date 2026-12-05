@@ -1,9 +1,9 @@
 package com.imposter.party.ui.finalguess
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import com.imposter.party.ui.components.PillTextField
+import com.imposter.party.ui.components.fadingEdges
+import com.imposter.party.ui.components.popIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -27,9 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -44,10 +39,6 @@ import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
 import com.imposter.party.ui.theme.Accent
-import com.imposter.party.ui.theme.Border
-import com.imposter.party.ui.theme.InputFill
-import com.imposter.party.ui.theme.NavInactive
-import com.imposter.party.ui.theme.TextPrimary
 import com.imposter.party.ui.theme.TextSecondary
 
 /**
@@ -66,12 +57,13 @@ fun FinalGuessScreen(game: GameViewModel) {
     val submit = { if (guess.isNotBlank()) { feedback.lock(); game.submitFinalGuess(guess) } }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
+        val scroll = rememberScrollState()
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Sus(mood = SusMood.SUS, size = 120.dp)
+            Sus(mood = SusMood.SUS, size = 120.dp, modifier = Modifier.popIn(from = 0.6f))
             Text("Caught you, $name!", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
             Text(
                 "Guess the word to steal the win.",
@@ -79,24 +71,17 @@ fun FinalGuessScreen(game: GameViewModel) {
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
             )
-            BasicTextField(
+            PillTextField(
                 value = guess,
                 onValueChange = { guess = it.take(40) },
-                singleLine = true,
-                textStyle = MaterialTheme.typography.titleLarge.copy(color = TextPrimary, textAlign = TextAlign.Center),
-                cursorBrush = SolidColor(Accent),
+                placeholder = "The word is…",
+                contentDescription = "Your guess",
+                height = 60.dp,
+                textStyle = MaterialTheme.typography.titleLarge,
+                centered = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
-                modifier = Modifier.fillMaxWidth().height(60.dp).semantics { contentDescription = "Your guess" },
-                decorationBox = { inner ->
-                    Box(
-                        Modifier.fillMaxSize().background(InputFill, CircleShape).border(2.dp, Border, CircleShape).padding(horizontal = 20.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (guess.isEmpty()) Text("The word is…", style = MaterialTheme.typography.titleLarge, color = NavInactive)
-                        inner()
-                    }
-                },
+                modifier = Modifier.fillMaxWidth(),
             )
             InfoNote(ImposterIcons.Info, Accent, "One try. Capitals don't matter.")
         }

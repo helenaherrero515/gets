@@ -1,7 +1,22 @@
 package com.imposter.party.ui.words
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import com.imposter.party.ui.components.fadingEdges
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import com.imposter.party.ui.components.ImposterDialog
+import com.imposter.party.ui.components.PillTextField
+import com.imposter.party.ui.theme.LocalReducedMotion
+import com.imposter.party.ui.theme.Motion
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -19,14 +34,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,18 +77,15 @@ import com.imposter.party.ui.components.enterStagger
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.SecondaryButton
 import com.imposter.party.ui.components.SegmentedControl
-import com.imposter.party.ui.theme.Accent
 import com.imposter.party.ui.theme.Border
 import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.Danger
-import com.imposter.party.ui.theme.InputFill
 import com.imposter.party.ui.theme.NavInactive
 import com.imposter.party.ui.theme.Orange
 import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.SurfaceRaised
 import com.imposter.party.ui.theme.TextMuted
-import com.imposter.party.ui.theme.TextPrimary
 import com.imposter.party.ui.theme.Warning
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -129,9 +137,12 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
     val selected = categories.firstOrNull { it.id == selectedId } ?: categories.firstOrNull()
     var peeked by remember { mutableStateOf(setOf<String>()) }
     var editing by remember { mutableStateOf<Editing?>(null) }
+    val reduced = LocalReducedMotion.current
 
+    val scroll = rememberScrollState()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        // Scrolled content fades out under the status bar; the nav bar has its own fade at the bottom.
+        Modifier.fillMaxSize().fadingEdges(scroll, top = 16.dp, bottom = 0.dp, topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).verticalScroll(scroll)
             .padding(start = 20.dp, end = 20.dp, bottom = BottomNavHeight + 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -184,11 +195,21 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(p.mainWord, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                if (shown) "Clue: ${p.clueWord}" else "Tap to peek",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (shown) Warning else NavInactive,
-                            )
+                            AnimatedContent(
+                                targetState = shown,
+                                transitionSpec = {
+                                    if (reduced) EnterTransition.None togetherWith ExitTransition.None
+                                    else (fadeIn(tween(Motion.SHORT, easing = Motion.EaseOut)) +
+                                        slideInVertically(tween(Motion.SHORT, easing = Motion.EaseOut)) { it / 2 }) togetherWith fadeOut(tween(Motion.PRESS))
+                                },
+                                label = "peek",
+                            ) { peek ->
+                                Text(
+                                    if (peek) "Clue: ${p.clueWord}" else "Tap to peek",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (peek) Warning else NavInactive,
+                                )
+                            }
                         }
                         DifficultyDots(p.difficulty)
                         if (p.isCustom) {
@@ -205,12 +226,14 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
         is Editing.Pair -> PairDialog(e, categories, vm) { editing = null }
         is Editing.NewCategory -> CategoryDialog(null, vm, onSaved = { editing = null }, onDismiss = { editing = null })
         is Editing.RenameCategory -> CategoryDialog(e.category, vm, onSaved = { editing = null }, onDismiss = { editing = null })
-        is Editing.DeleteCategory -> AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text("Delete ${e.category.name}?") },
-            text = { Text("The category and every word pair in it will be removed from this phone.") },
-            confirmButton = { TextButton(onClick = { vm.deleteCategory(e.category.id); selectedId = null; editing = null }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { editing = null }) { Text("Keep") } },
+        is Editing.DeleteCategory -> ImposterDialog(
+            title = "Delete ${e.category.name}?",
+            text = "The category and every word pair in it will be removed from this phone.",
+            confirmLabel = "Delete",
+            onConfirm = { vm.deleteCategory(e.category.id); selectedId = null; editing = null },
+            dismissLabel = "Keep",
+            onDismiss = { editing = null },
+            destructive = true,
         )
         null -> Unit
     }
@@ -236,23 +259,12 @@ private fun Difficulty.label() = when (this) {
 
 @Composable
 private fun Field(value: String, onChange: (String) -> Unit, placeholder: String) {
-    BasicTextField(
+    PillTextField(
         value = value,
         onValueChange = { onChange(it.take(30)) },
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
-        cursorBrush = SolidColor(Accent),
+        placeholder = placeholder,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-        modifier = Modifier.fillMaxWidth().height(52.dp).semantics { contentDescription = placeholder },
-        decorationBox = { inner ->
-            Box(
-                Modifier.fillMaxSize().clip(CircleShape).background(InputFill).border(2.dp, Border, CircleShape).padding(horizontal = 18.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = NavInactive)
-                inner()
-            }
-        },
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -265,53 +277,47 @@ private fun PairDialog(e: Editing.Pair, categories: List<Category>, vm: WordsVie
     var difficulty by remember { mutableStateOf(e.pair?.difficulty ?: Difficulty.NORMAL) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDone,
-        title = { Text(if (e.pair == null) "New word pair" else "Edit word pair") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Field(main, { main = it; error = null }, "Main word (civilians)")
-                Field(clue, { clue = it; error = null }, "Clue word (imposters)")
-                Text("Example: Apple → Orchard", style = MaterialTheme.typography.bodySmall, color = TextMuted)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    categories.forEach { c -> ChoiceChip(c.name, c.id == categoryId, { categoryId = c.id }) }
+    ImposterDialog(
+        title = if (e.pair == null) "New word pair" else "Edit word pair",
+        mood = null,
+        confirmLabel = "Save",
+        onConfirm = {
+            vm.savePair(e.pair?.id, main, clue, categoryId, difficulty) { err ->
+                error = when (err) {
+                    null -> null.also { onDone() }
+                    WordPairError.MissingWord -> "Fill in both words"
+                    WordPairError.SameWords -> "The clue can't be the same as the word"
+                    WordPairError.Duplicate -> "That pair is already in this category"
                 }
-                SegmentedControl(listOf("Easy", "Normal", "Hard"), Difficulty.entries.indexOf(difficulty), { difficulty = Difficulty.entries[it] })
-                error?.let { Text(it, color = Danger, style = MaterialTheme.typography.bodySmall) }
             }
         },
-        confirmButton = {
-            TextButton(onClick = {
-                vm.savePair(e.pair?.id, main, clue, categoryId, difficulty) { err ->
-                    error = when (err) {
-                        null -> null.also { onDone() }
-                        WordPairError.MissingWord -> "Fill in both words"
-                        WordPairError.SameWords -> "The clue can't be the same as the word"
-                        WordPairError.Duplicate -> "That pair is already in this category"
-                    }
-                }
-            }) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
-    )
+        dismissLabel = "Cancel",
+        onDismiss = onDone,
+    ) {
+        Field(main, { main = it; error = null }, "Main word (civilians)")
+        Field(clue, { clue = it; error = null }, "Clue word (imposters)")
+        Text("Example: Apple → Orchard", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            categories.forEach { c -> ChoiceChip(c.name, c.id == categoryId, { categoryId = c.id }) }
+        }
+        SegmentedControl(listOf("Easy", "Normal", "Hard"), Difficulty.entries.indexOf(difficulty), { difficulty = Difficulty.entries[it] })
+        error?.let { Text(it, color = Danger, style = MaterialTheme.typography.bodySmall) }
+    }
 }
 
 @Composable
 private fun CategoryDialog(category: Category?, vm: WordsViewModel, onSaved: () -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(category?.name ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (category == null) "New category" else "Rename category") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(name, { name = it; error = null }, "Category name")
-                error?.let { Text(it, color = Danger, style = MaterialTheme.typography.bodySmall) }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { vm.saveCategory(category?.id, name) { err -> if (err == null) onSaved() else error = err } }) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
+    ImposterDialog(
+        title = if (category == null) "New category" else "Rename category",
+        mood = SusMood.WINK,
+        confirmLabel = "Save",
+        onConfirm = { vm.saveCategory(category?.id, name) { err -> if (err == null) onSaved() else error = err } },
+        dismissLabel = "Cancel",
+        onDismiss = onDismiss,
+    ) {
+        Field(name, { name = it; error = null }, "Category name")
+        error?.let { Text(it, color = Danger, style = MaterialTheme.typography.bodySmall) }
+    }
 }

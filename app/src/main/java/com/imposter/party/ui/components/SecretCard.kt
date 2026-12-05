@@ -44,7 +44,7 @@ import com.imposter.party.domain.models.Role as PlayerRole
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
 import com.imposter.party.ui.theme.Accent
-import com.imposter.party.ui.theme.Background
+import com.imposter.party.ui.theme.SurfaceRaised
 import com.imposter.party.ui.theme.Border
 import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.CardDots
@@ -69,7 +69,7 @@ private fun CardFrame(
             .widthIn(max = 300.dp)
             .fillMaxWidth()
             .aspectRatio(300f / 380f)
-            .shadow(24.dp, CardShape)
+            .shadow(18.dp, CardShape, ambientColor = Accent, spotColor = Accent)
             .clip(CardShape)
             .background(Card)
             .drawBehind {
@@ -99,7 +99,8 @@ fun HiddenCard(onReveal: () -> Unit, modifier: Modifier = Modifier) {
     CardFrame(modifier.clearAndSetSemantics { contentDescription = "Tap to reveal your word"; role = Role.Button }, onClick = onReveal) {
         Sus(mood = SusMood.SUS, size = 150.dp)
         Row(
-            Modifier.padding(top = 8.dp).clip(CircleShape).background(Background).padding(horizontal = 22.dp, vertical = 12.dp),
+            Modifier.padding(top = 8.dp).clip(CircleShape)
+                .background(SurfaceRaised).padding(horizontal = 22.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

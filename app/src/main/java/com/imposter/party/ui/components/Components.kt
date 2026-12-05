@@ -1,5 +1,9 @@
 package com.imposter.party.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -44,9 +49,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.imposter.party.ui.feedback.LocalFeedback
 import com.imposter.party.ui.theme.AvatarColors
 import com.imposter.party.ui.theme.Border
 import com.imposter.party.ui.theme.Card
+import com.imposter.party.ui.theme.LocalReducedMotion
 import com.imposter.party.ui.theme.OnAvatar
 import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.SurfaceRaised
@@ -71,9 +78,13 @@ private fun PillButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val feedback = LocalFeedback.current
     val edge = if (!pressableEdge || !enabled) 0.dp else if (pressed) 2.dp else 5.dp
+    val reduced = LocalReducedMotion.current
+    val scale by animateFloatAsState(if (pressed && !reduced) 0.97f else 1f, spring(stiffness = Spring.StiffnessMediumLow), label = "press")
     Row(
         modifier = modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .fillMaxWidth()
             .height(height)
             .clip(CircleShape)
@@ -85,7 +96,7 @@ private fun PillButton(
                     drawRect(Color.Black.copy(alpha = 0.22f), Offset(0f, size.height - h), Size(size.width, h))
                 }
             }
-            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button) { feedback.tap(); onClick() }
             .padding(horizontal = 20.dp)
             .offset { IntOffset(0, if (pressed && pressableEdge) 1.dp.roundToPx() else 0) },
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
@@ -131,12 +142,17 @@ fun CircleIconButton(
     size: Dp = 44.dp,
     enabled: Boolean = true,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val feedback = LocalFeedback.current
+    val scale by animateFloatAsState(if (pressed && !LocalReducedMotion.current) 0.9f else 1f, spring(stiffness = Spring.StiffnessMedium), label = "press")
     Box(
         modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .size(size)
             .clip(CircleShape)
             .background(if (enabled) container else SurfaceRaised)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(interaction, ripple(), enabled = enabled, role = Role.Button) { feedback.tap(); onClick() }
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
@@ -162,7 +178,7 @@ fun PlayerAvatar(name: String, index: Int, modifier: Modifier = Modifier, size: 
                 drawContent()
                 if (!dimmed) {
                     val h = 4.dp.toPx() * (size / 46.dp)
-                    drawRect(Color.Black.copy(alpha = 0.2f), Offset(0f, this.size.height - h), Size(this.size.width, h))
+                    drawRect(Color.Black.copy(alpha = 0.12f), Offset(0f, this.size.height - h), Size(this.size.width, h))
                 }
             },
         contentAlignment = Alignment.Center,
@@ -177,42 +193,49 @@ fun PlayerAvatar(name: String, index: Int, modifier: Modifier = Modifier, size: 
 
 /** Selectable chip (categories). 44dp tall. */
 @Composable
-fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
+fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    val feedback = LocalFeedback.current
+    val bg by animateColorAsState(if (selected) Primary else Card, label = "chip")
+    val fg by animateColorAsState(if (selected) Color.White else TextPrimary, label = "chipText")
+    Row(
         modifier
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(if (selected) Primary else Card)
+            .background(bg)
             .border(2.dp, if (selected) Primary else Border, RoundedCornerShape(22.dp))
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .clickable(role = Role.RadioButton) { feedback.select(); onClick() }
             .semantics { this.selected = selected }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = if (selected) Color.White else Color(0xFFE4DEFF))
+        icon?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp)) }
+        Text(label, style = MaterialTheme.typography.labelLarge, color = fg)
     }
 }
 
 /** Segmented control on the inset track (difficulty, timer). */
 @Composable
 fun SegmentedControl(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val feedback = LocalFeedback.current
     Row(
         modifier.fillMaxWidth().clip(CircleShape).background(Track).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEachIndexed { i, label ->
             val on = i == selectedIndex
+            val segBg by animateColorAsState(if (on) Primary else Color.Transparent, label = "seg")
             Box(
                 Modifier
                     .weight(1f)
                     .height(44.dp)
                     .clip(CircleShape)
-                    .background(if (on) TextPrimary else Color.Transparent)
-                    .clickable(role = Role.RadioButton) { onSelect(i) }
+                    .background(segBg)
+                    .clickable(role = Role.RadioButton) { feedback.select(); onSelect(i) }
                     .semantics { this.selected = on },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = MaterialTheme.typography.titleSmall, color = if (on) OnAvatar else TextMuted)
+                Text(label, style = MaterialTheme.typography.titleSmall, color = if (on) Color.White else TextMuted)
             }
         }
     }
@@ -220,13 +243,13 @@ fun SegmentedControl(options: List<String>, selectedIndex: Int, onSelect: (Int) 
 
 /** "CARD 3 OF 5" style progress: done, current, upcoming. */
 @Composable
-fun ProgressSegments(total: Int, current: Int, modifier: Modifier = Modifier) {
+fun ProgressSegments(total: Int, current: Int, modifier: Modifier = Modifier, onHero: Boolean = false) {
     Row(modifier.widthIn(max = 320.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(total) { i ->
             val color = when {
-                i < current -> com.imposter.party.ui.theme.Success
-                i == current -> com.imposter.party.ui.theme.Accent
-                else -> Border
+                i < current -> if (onHero) TextPrimary else com.imposter.party.ui.theme.Success
+                i == current -> if (onHero) Color.White else com.imposter.party.ui.theme.Accent
+                else -> if (onHero) Color.White.copy(alpha = 0.45f) else Border
             }
             Box(Modifier.weight(1f).widthIn(max = 36.dp).height(8.dp).clip(CircleShape).background(color))
         }

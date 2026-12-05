@@ -9,6 +9,9 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
@@ -38,6 +41,8 @@ class GameFlowTest {
         runBlocking { app.container.resetAllData() }
         // The activity started before the reset; restart it so every screen reads the clean state.
         rule.activityRule.scenario.recreate()
+        // Let the opening animation finish so taps reach the app, not the intro's tap-to-skip.
+        rule.waitUntil(10_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("GETS. Tap to skip")).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>.waitForText(text: String, substring: Boolean = false) =
@@ -73,7 +78,7 @@ class GameFlowTest {
     }
 
     @Test fun homeTabsNavigate() {
-        rule.waitForText("Next round")
+        rule.waitForText("Start game")
         rule.onNodeWithText("Words").performClick()
         rule.waitForText("Word vault")
         rule.onNodeWithText("Scores").performClick()
@@ -81,7 +86,7 @@ class GameFlowTest {
         rule.onNodeWithText("Settings").performClick()
         rule.waitForText("Reset all local data")
         rule.onNodeWithText("Home").performClick()
-        rule.waitForText("Next round")
+        rule.waitForText("Start game")
     }
 
     @Test fun setupValidatesPlayerCount() {
@@ -132,6 +137,9 @@ class GameFlowTest {
         vote("Cy", "Ben")
         vote("Ana", "Ben")
         rule.waitForText("Ben is out")
+        // Voting out a civilian pops the "MALI!" card: close it like a player would.
+        rule.waitForIdle()
+        if (rule.onAllNodesExist("Sige na nga")) rule.onNodeWithText("Sige na nga").performClick()
         rule.onNodeWithText("Continue").performClick()
 
         // Ben was either the imposter (final guess) or a civilian (imposters reach parity and win).
@@ -149,9 +157,12 @@ class GameFlowTest {
         rule.onNodeWithText("Home").performClick()
 
         // The game shows up on the scoreboard and can be cleared.
-        rule.waitForText("Next round")
+        rule.waitForText("Start game")
         rule.onNodeWithText("Scores").performClick()
         rule.waitForText("Recent games")
+        // The button starts under the floating nav bar: scroll the list up first.
+        rule.onRoot().performTouchInput { swipeUp() }
+        rule.waitForIdle()
         rule.onNodeWithText("Clear scores & history").performClick()
         rule.onNodeWithText("Clear").performClick()
         rule.waitForText("No scores yet")
@@ -167,7 +178,7 @@ class GameFlowTest {
         rule.onNodeWithText("I'm Ana, show me").assertIsDisplayed()
         Espresso.pressBack()
         rule.onNodeWithText("Leave game").performClick()
-        rule.waitForText("Next round")
+        rule.waitForText("Start game")
     }
 
     private fun AndroidComposeTestRule<*, *>.onAllNodesExist(text: String) =

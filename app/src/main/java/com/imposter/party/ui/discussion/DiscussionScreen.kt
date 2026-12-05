@@ -45,7 +45,14 @@ import com.imposter.party.domain.game.GamePhase
 import com.imposter.party.domain.models.GameSettings
 import com.imposter.party.ui.components.CircleIconButton
 import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.components.InfoPill
 import com.imposter.party.ui.components.Pill
+import com.imposter.party.ui.components.SectionHeader
+import com.imposter.party.ui.components.enterStagger
+import com.imposter.party.ui.mascot.Sus
+import com.imposter.party.ui.mascot.SusMood
+import com.imposter.party.ui.theme.Orange
+import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.SegmentedControl
@@ -76,24 +83,28 @@ fun DiscussionScreen(game: GameViewModel) {
                 Spacer(Modifier.weight(1f))
                 Text("${order.size} players in", style = MaterialTheme.typography.bodySmall, color = TextMuted)
             }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("One clue each, in order", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Don't say the word.", style = MaterialTheme.typography.headlineLarge)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Sus(mood = SusMood.SUS, size = 64.dp)
+                Column {
+                    Text("Clue time", style = MaterialTheme.typography.headlineLarge)
+                    Text("One clue each. Don't say the word.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+                }
             }
 
             ClueTimer(key = phase.round, default = s.settings.timerSeconds)
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeader("Speaking order", ImposterIcons.Chat, Pink)
                 order.forEachIndexed { i, p ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Card).padding(horizontal = 12.dp, vertical = 10.dp),
+                        Modifier.enterStagger(i).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Card).padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = TextMuted, modifier = Modifier.size(width = 22.dp, height = 24.dp))
                         PlayerAvatar(p.name, indexOf.getValue(p.id))
                         Text(p.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        if (i == 0) Pill("Starts")
+                        if (i == 0) InfoPill(ImposterIcons.PlayFilled, "First", Orange)
                     }
                 }
             }
@@ -133,6 +144,7 @@ private fun ClueTimer(key: Int, default: Int?) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        SectionHeader("Timer", ImposterIcons.Timer, Primary, Modifier.fillMaxWidth())
         SegmentedControl(
             options = listOf("Off", "30s", "45s", "60s", "90s"),
             selectedIndex = selected,
@@ -145,13 +157,14 @@ private fun ClueTimer(key: Int, default: Int?) {
         if (total > 0) {
             val seconds = ((remaining + 999) / 1000).toInt()
             val warn = seconds <= 10
+            val sweep = remaining.toFloat() / total
             Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = 12.dp.toPx()
                     val arc = Size(size.width - w, size.height - w)
                     val topLeft = Offset(w / 2, w / 2)
                     drawArc(Track, -90f, 360f, false, topLeft, arc, style = Stroke(w))
-                    drawArc(if (warn) Warning else Accent, -90f, 360f * remaining / total, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round))
+                    drawArc(if (warn) Warning else Accent, -90f, 360f * sweep, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round))
                 }
                 Text(
                     "%d:%02d".format(seconds / 60, seconds % 60),
@@ -182,7 +195,7 @@ private fun ClueTimer(key: Int, default: Int?) {
                 )
             }
         } else {
-            Text("No timer. Take as long as you need.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+            Text("No rush.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
         }
     }
 }

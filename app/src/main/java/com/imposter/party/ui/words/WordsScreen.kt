@@ -57,7 +57,12 @@ import com.imposter.party.domain.models.WordPair
 import com.imposter.party.ui.components.BottomNavHeight
 import com.imposter.party.ui.components.ChoiceChip
 import com.imposter.party.ui.components.CircleIconButton
+import com.imposter.party.ui.components.IconChip
+import com.imposter.party.ui.components.HeroTitle
 import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.mascot.SusMood
+import com.imposter.party.ui.components.InfoPill
+import com.imposter.party.ui.components.enterStagger
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.SecondaryButton
 import com.imposter.party.ui.components.SegmentedControl
@@ -67,6 +72,9 @@ import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.Danger
 import com.imposter.party.ui.theme.InputFill
 import com.imposter.party.ui.theme.NavInactive
+import com.imposter.party.ui.theme.Orange
+import com.imposter.party.ui.theme.Pink
+import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.SurfaceRaised
 import com.imposter.party.ui.theme.TextMuted
 import com.imposter.party.ui.theme.TextPrimary
@@ -123,13 +131,15 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
     var editing by remember { mutableStateOf<Editing?>(null) }
 
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = BottomNavHeight + 24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, bottom = BottomNavHeight + 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column {
-            Text("Word vault", style = MaterialTheme.typography.headlineMedium)
-            Text("${pairs.size} pairs · ${categories.size} categories · works offline", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+        HeroTitle("Word vault", Pink, SusMood.WINK)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            InfoPill(ImposterIcons.Vault, "${pairs.size} pairs", Orange)
+            InfoPill(ImposterIcons.Grid, "${categories.size}", Primary)
+            InfoPill(ImposterIcons.Shield, "Offline", Pink)
         }
 
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -144,11 +154,10 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(selected.name, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "${inCategory.size} pairs · ${inCategory.count { it.isCustom }} yours" + if (!selected.isCustom) " · built-in" else "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        InfoPill(ImposterIcons.Vault, "${inCategory.size}", Orange)
+                        InfoPill(ImposterIcons.Star, "${inCategory.count { it.isCustom }} yours", Pink)
+                    }
                 }
                 if (selected.isCustom) {
                     CircleIconButton(ImposterIcons.Edit, "Rename ${selected.name}", { editing = Editing.RenameCategory(selected) }, container = SurfaceRaised)
@@ -159,13 +168,13 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
             PrimaryButton("Add word pair", { editing = Editing.Pair(null, selected.id) }, leadingIcon = ImposterIcons.Plus, height = 56.dp)
 
             if (inCategory.isEmpty()) {
-                Text("No pairs here yet. Add your own: a main word and a clue that hints at it.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+                Text("Empty. Add a word and a clue.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                inCategory.sortedWith(compareBy({ !it.isCustom }, { it.mainWord.lowercase() })).forEach { p ->
+                inCategory.sortedWith(compareBy({ !it.isCustom }, { it.mainWord.lowercase() })).forEachIndexed { i, p ->
                     val shown = p.id in peeked
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card)
+                        Modifier.enterStagger(i.coerceAtMost(8)).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card)
                             .clickable(role = Role.Button, onClickLabel = if (shown) "Hide clue" else "Show clue") {
                                 peeked = if (shown) peeked - p.id else peeked + p.id
                             }
@@ -176,12 +185,12 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
                         Column(Modifier.weight(1f)) {
                             Text(p.mainWord, style = MaterialTheme.typography.titleSmall)
                             Text(
-                                if (shown) "Clue: ${p.clueWord}" else "Tap to peek at the clue",
+                                if (shown) "Clue: ${p.clueWord}" else "Tap to peek",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (shown) Warning else NavInactive,
                             )
                         }
-                        Text(p.difficulty.label(), style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                        DifficultyDots(p.difficulty)
                         if (p.isCustom) {
                             CircleIconButton(ImposterIcons.Edit, "Edit ${p.mainWord}", { editing = Editing.Pair(p, p.categoryId) }, container = Card)
                             CircleIconButton(ImposterIcons.Trash, "Delete ${p.mainWord}", { vm.deletePair(p.id) }, container = Card, tint = Danger)
@@ -204,6 +213,18 @@ fun WordsScreen(vm: WordsViewModel = viewModel(factory = WordsViewModel.Factory)
             dismissButton = { TextButton(onClick = { editing = null }) { Text("Keep") } },
         )
         null -> Unit
+    }
+}
+
+/** One to three dots instead of the word Easy / Normal / Hard. */
+@Composable
+private fun DifficultyDots(d: Difficulty) {
+    val n = Difficulty.entries.indexOf(d) + 1
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        modifier = Modifier.semantics { contentDescription = d.label() },
+    ) {
+        repeat(3) { i -> Box(Modifier.size(7.dp).clip(CircleShape).background(if (i < n) Orange else Border)) }
     }
 }
 
@@ -251,7 +272,7 @@ private fun PairDialog(e: Editing.Pair, categories: List<Category>, vm: WordsVie
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Field(main, { main = it; error = null }, "Main word (civilians)")
                 Field(clue, { clue = it; error = null }, "Clue word (imposters)")
-                Text("A clue hints at the main word without giving it away: Apple → Orchard.", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                Text("Example: Apple → Orchard", style = MaterialTheme.typography.bodySmall, color = TextMuted)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     categories.forEach { c -> ChoiceChip(c.name, c.id == categoryId, { categoryId = c.id }) }
                 }

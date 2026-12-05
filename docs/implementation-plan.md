@@ -705,3 +705,40 @@ Work in the plan's phase order. After each phase, run the unit tests
 (assignment, voting, ties, win conditions, scoring, final guess) and give a
 short summary before starting the next phase. Finish with a signed release
 APK and install instructions.
+
+------------------------------------------------------------------------
+
+## 20. Revision 2 (2026-12-05)
+
+Overrides the colours in §11 and §19.2. The UI is now a **light theme built
+around white, orange, violet and pink**: warm-white backgrounds, white cards,
+violet primary buttons, orange and pink as accent fills, and deep-violet ink
+for text. Everything else in §19 stays: Nunito, shapes, the pressable button
+edge, the bottom nav, Sus and its moods, and identical cards for both roles.
+Tokens are in [design-system.md](design-system.md#colour). The dark mockups in
+`docs/design/` remain the reference for layout, sizes and copy, not for colour.
+
+------------------------------------------------------------------------
+
+## 21. Revision 3 (2026-12-05)
+
+-   **Name:** the app is called **GETS** (launcher label, Home title, opening
+    animation). The package name stays `com.imposter.party`, and "Imposter"
+    remains the name of the role on the secret card.
+-   **Style:** less text, more graphics. Screens open with an illustrated hero:
+    a solid brand colour with turning sunburst rays, drifting clouds and a
+    cloud-shaped edge, a large Sus, one big number and chunky stat tiles.
+    Sentences are replaced by icon chips and icon pills.
+-   **Motion:** an opening animation (Sus is traced from its SVG path, pops
+    in, acts SUS → SHOCK → WINK, and the title springs up), an animated Sus
+    for every mood, a floating bottom bar whose selected tab lifts, slide and
+    fade screen transitions, press-scale buttons, staggered card entrances and
+    growing vote bars. All of it is skipped with Reduce motion.
+-   **Sound:** eight short, cute effects synthesised by
+    `tools/build_sounds.py` and bundled in `res/raw` (no downloads, nothing to
+    license). They follow the Sound setting and never differ by role.
+-   **Responsiveness:** looping animations run in the draw phase only, so they
+    don't recompose the screen. On tablets and unfolded foldables the app sits
+    in a centred column at most 600dp wide.
+
+Details are in [design-system.md](design-system.md).

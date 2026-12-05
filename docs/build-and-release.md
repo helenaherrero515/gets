@@ -43,20 +43,27 @@ unsigned APK.
 
    ```sh
    keytool -genkeypair -v -keystore imposter-release.jks -alias imposter \
-     -keyalg RSA -keysize 4096 -validity 10000
+     -keyalg RSA -keysize 4096 -validity 10000 -storetype PKCS12
    ```
 
 2. Create `keystore.properties`:
 
    ```properties
-   storeFile=../imposter-release.jks
+   storeFile=imposter-release.jks
    storePassword=...
    keyAlias=imposter
    keyPassword=...
    ```
 
-3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`.
-   Rename to `Imposter.apk` for distribution.
+3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
+   (R8-minified, about 1.8 MB). Rename it to `GETS.apk` for distribution.
+4. Check the signature: `apksigner verify --print-certs app-release.apk`.
+
+The v1.0 key was created on 2026-12-05 as `imposter-release.jks` (PKCS12, RSA
+4096, alias `imposter`) at the repo root, with its passwords in
+`keystore.properties`. Both are git-ignored. **Back up both files now** (a
+password manager plus an offline copy). Release certificate SHA-256:
+`0b4a06ffff6143ffd411b46f947e0ea8c129a0a7a5411bb8085ea208c0ca7076`.
 
 **Back up the keystore and passwords** somewhere outside this repo (e.g. a
 password manager plus an offline copy). Android will refuse to install an
@@ -68,11 +75,7 @@ blocks them.
 
 ## Installing the APK
 
-1. Copy `Imposter.apk` to the phone.
-2. Open it; allow "Install unknown apps" for the file manager when prompted.
-3. Launch once with airplane mode on to confirm offline operation.
-
-Or with a cable: `adb install -r Imposter.apk`.
+See [install.md](install.md).
 
 ## Release checklist
 

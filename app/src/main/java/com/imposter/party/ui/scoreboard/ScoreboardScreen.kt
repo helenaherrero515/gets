@@ -42,12 +42,19 @@ import com.imposter.party.data.repository.ScoreRepository
 import com.imposter.party.domain.game.GamePhase
 import com.imposter.party.domain.models.Role as PlayerRole
 import com.imposter.party.ui.components.BottomNavHeight
+import com.imposter.party.ui.components.IconChip
+import com.imposter.party.ui.components.HeroTitle
 import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.components.InfoPill
+import com.imposter.party.ui.components.SectionHeader
 import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.SecondaryButton
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
 import com.imposter.party.ui.theme.Card
+import com.imposter.party.ui.theme.Orange
+import com.imposter.party.ui.theme.Pink
+import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.Success
 import com.imposter.party.ui.theme.TextMuted
 import com.imposter.party.ui.theme.TextSecondary
@@ -81,11 +88,11 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
     var open by remember { mutableStateOf<GameHistoryEntity?>(null) }
 
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = BottomNavHeight + 24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, bottom = BottomNavHeight + 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Scores", style = MaterialTheme.typography.headlineMedium)
+        HeroTitle("Scores", Orange, SusMood.HAPPY)
 
         val leader = board.firstOrNull()
         Row(
@@ -97,16 +104,19 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
             Column {
                 if (leader != null) {
                     Text("${leader.displayName} leads", style = MaterialTheme.typography.titleLarge)
-                    Text("${leader.totalPoints} pts · ${history.size} games played", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        InfoPill(ImposterIcons.Star, "${leader.totalPoints} pts", Orange)
+                        InfoPill(ImposterIcons.PlayFilled, "${history.size}", Primary)
+                    }
                 } else {
                     Text("No scores yet", style = MaterialTheme.typography.titleLarge)
-                    Text("Finish a game to start the leaderboard.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+                    Text("Play a game first.", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
                 }
             }
         }
 
         if (board.isNotEmpty()) {
-            Text("Rankings", style = MaterialTheme.typography.titleMedium)
+            SectionHeader("Rankings", ImposterIcons.Crown, Orange)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(vertical = 6.dp)) {
                 board.forEachIndexed { i, p ->
                     Row(
@@ -114,15 +124,16 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = if (i == 0) Warning else TextMuted, modifier = Modifier.width(22.dp))
+                        if (i == 0) Icon(ImposterIcons.Crown, contentDescription = "First", tint = Warning, modifier = Modifier.size(22.dp))
+                        else Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = TextMuted, modifier = Modifier.width(22.dp))
                         PlayerAvatar(p.displayName, i)
                         Column(Modifier.weight(1f)) {
                             Text(p.displayName, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "${p.gamesPlayed} played · ${p.civilianWins} civilian · ${p.imposterWins} imposter wins",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted,
-                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                InfoPill(ImposterIcons.PlayFilled, "${p.gamesPlayed}", Primary)
+                                InfoPill(ImposterIcons.Users, "${p.civilianWins}", Pink)
+                                InfoPill(ImposterIcons.Mask, "${p.imposterWins}", Orange)
+                            }
                         }
                         Text("${p.totalPoints}", style = MaterialTheme.typography.titleLarge)
                     }
@@ -131,7 +142,7 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
         }
 
         if (history.isNotEmpty()) {
-            Text("Recent games", style = MaterialTheme.typography.titleMedium)
+            SectionHeader("Recent games", ImposterIcons.Flag, Pink)
             history.take(30).forEach { h ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Card)
@@ -142,12 +153,12 @@ fun ScoreboardScreen(vm: ScoreboardViewModel = viewModel(factory = ScoreboardVie
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text("${h.mainWord} / ${h.clueWord}", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "${if (h.winner == "CIVILIANS") "Civilians" else "Imposters"} won · ${h.playerCount} players · " +
-                                DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(h.playedAt)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextMuted,
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                            val civ = h.winner == "CIVILIANS"
+                            InfoPill(if (civ) ImposterIcons.Users else ImposterIcons.Mask, if (civ) "Civilians" else "Imposters", if (civ) Pink else Orange)
+                            InfoPill(ImposterIcons.Users, "${h.playerCount}", Primary)
+                            InfoPill(ImposterIcons.Flag, DateFormat.getDateInstance(DateFormat.SHORT).format(Date(h.playedAt)), Primary)
+                        }
                     }
                     Icon(ImposterIcons.Chevron, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp))
                 }

@@ -1,11 +1,17 @@
 package com.imposter.party.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
@@ -22,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -32,7 +39,10 @@ import com.imposter.party.ui.cards.CardsScreen
 import com.imposter.party.ui.components.BottomNav
 import com.imposter.party.ui.components.NavTab
 import com.imposter.party.ui.discussion.DiscussionScreen
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.dp
 import com.imposter.party.ui.feedback.LocalFeedback
+import com.imposter.party.ui.feedback.Sfx
 import com.imposter.party.ui.feedback.rememberFeedback
 import com.imposter.party.ui.finalguess.FinalGuessScreen
 import com.imposter.party.ui.game.GameViewModel
@@ -62,8 +72,6 @@ fun ImposterNavHost(settings: AppSettings, navController: NavHostController = re
     val route = backStack?.destination?.route
     var confirmQuit by remember { mutableStateOf(false) }
     val feedback = rememberFeedback(settings.soundEnabled, settings.hapticsEnabled)
-
-    reaction?.let { MemeDialog(it, onDismiss = game::dismissReaction) }
 
     // Play screens follow the game phase; the back stack keeps only Home beneath them.
     val playRoute = session?.phase?.let(Routes::forPhase)
@@ -105,22 +113,32 @@ fun ImposterNavHost(settings: AppSettings, navController: NavHostController = re
     }
 
     fun deal(players: List<String>, gameSettings: com.imposter.party.domain.models.GameSettings) {
-        game.startGame(players, gameSettings) { started -> if (!started) navController.navigate(Routes.SETUP) }
+        game.startGame(players, gameSettings) { started -> if (started) feedback.play(Sfx.START) else navController.navigate(Routes.SETUP) }
     }
 
-    // Short cross-fades; none at all with Reduce motion on.
-    val enter: EnterTransition = if (settings.reducedMotion) EnterTransition.None else fadeIn(tween(180))
-    val exit: ExitTransition = if (settings.reducedMotion) ExitTransition.None else fadeOut(tween(120))
+    // Slide + fade forward, reversed on back; none at all with Reduce motion on.
+    val still = settings.reducedMotion
+    val enter: EnterTransition = if (still) EnterTransition.None else fadeIn(tween(220)) + slideInHorizontally(tween(260)) { it / 8 }
+    val exit: ExitTransition = if (still) ExitTransition.None else fadeOut(tween(140)) + slideOutHorizontally(tween(260)) { -it / 12 }
+    val popEnter: EnterTransition = if (still) EnterTransition.None else fadeIn(tween(220)) + slideInHorizontally(tween(260)) { -it / 8 }
+    val popExit: ExitTransition = if (still) ExitTransition.None else fadeOut(tween(140)) + slideOutHorizontally(tween(260)) { it / 12 }
+
+    val tabIn: EnterTransition = if (still) EnterTransition.None else fadeIn(tween(180))
+    val tabOut: ExitTransition = if (still) ExitTransition.None else fadeOut(tween(120))
 
     CompositionLocalProvider(LocalFeedback provides feedback) {
-        Box(Modifier.fillMaxSize()) {
+        reaction?.let { MemeDialog(it, onDismiss = game::dismissReaction) }
+        // Phones use the full width. Tablets and unfolded foldables get a centred phone-width column.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = 600.dp).fillMaxSize()) {
             NavHost(
                 navController = navController,
                 startDestination = Routes.HOME,
-                enterTransition = { enter },
-                exitTransition = { exit },
-                popEnterTransition = { enter },
-                popExitTransition = { exit },
+                // Tab to tab: a plain cross-fade under the fixed nav bar. Everything else slides.
+                enterTransition = { if (isTabSwitch()) tabIn else enter },
+                exitTransition = { if (isTabSwitch()) tabOut else exit },
+                popEnterTransition = { if (isTabSwitch()) tabIn else popEnter },
+                popExitTransition = { if (isTabSwitch()) tabOut else popExit },
             ) {
                 composable(Routes.HOME) {
                     HomeScreen(
@@ -162,14 +180,23 @@ fun ImposterNavHost(settings: AppSettings, navController: NavHostController = re
             // NavHost so this callback outranks the NavHost's own back handling.
             BackHandler(enabled = session != null && route in Routes.PLAY) { confirmQuit = true }
 
-            TabRoutes[route]?.let { tab ->
-                BottomNav(
-                    current = tab,
-                    onTab = ::openTab,
-                    onPlay = { navController.navigate(Routes.SETUP) },
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+            // The bar slides up and down as a whole instead of popping in and out, and keeps
+            // showing its last tab while it leaves.
+            val tab = TabRoutes[route]
+            var lastTab by remember { mutableStateOf(NavTab.HOME) }
+            if (tab != null) lastTab = tab
+            AnimatedVisibility(
+                visible = tab != null,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = if (still) EnterTransition.None else slideInVertically(tween(260)) { it } + fadeIn(tween(200)),
+                exit = if (still) ExitTransition.None else slideOutVertically(tween(200)) { it } + fadeOut(tween(160)),
+            ) {
+                BottomNav(current = lastTab, onTab = ::openTab, onPlay = { navController.navigate(Routes.SETUP) })
             }
+        }
         }
     }
 }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
+    initialState.destination.route in TabRoutes && targetState.destination.route in TabRoutes

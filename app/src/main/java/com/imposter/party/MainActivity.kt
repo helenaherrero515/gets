@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imposter.party.data.settings.AppSettings
 import com.imposter.party.navigation.ImposterNavHost
+import com.imposter.party.ui.intro.IntroAnimation
 import com.imposter.party.ui.theme.ImposterTheme
 
 class MainActivity : ComponentActivity() {
@@ -24,10 +28,10 @@ class MainActivity : ComponentActivity() {
         if (!BuildConfig.ALLOW_SCREENSHOTS) {
             window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         }
-        // Always-dark app: light system-bar icons on a transparent bar.
+        // Light app: dark system-bar icons on a transparent bar.
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
 
         val settingsFlow = (application as ImposterApp).container.settingsRepository.settings
@@ -36,6 +40,9 @@ class MainActivity : ComponentActivity() {
             ImposterTheme(reducedMotion = settings.reducedMotion) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     ImposterNavHost(settings)
+                    // Opening animation once per launch (kept across rotation); skipped with Reduce motion.
+                    var showIntro by rememberSaveable { mutableStateOf(true) }
+                    if (showIntro && !settings.reducedMotion) IntroAnimation(onFinished = { showIntro = false })
                 }
             }
         }

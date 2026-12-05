@@ -49,6 +49,13 @@ import com.imposter.party.domain.game.GamePhase
 import com.imposter.party.domain.game.GameSession
 import com.imposter.party.domain.models.Difficulty
 import com.imposter.party.ui.components.BottomNavHeight
+import com.imposter.party.ui.components.Hero
+import com.imposter.party.ui.components.StatTile
+import com.imposter.party.ui.components.InfoPill
+import com.imposter.party.ui.components.SectionHeader
+import com.imposter.party.ui.components.enterStagger
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.imposter.party.ui.components.ImposterIcons
 import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
@@ -61,15 +68,22 @@ import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.Dashed
 import com.imposter.party.ui.theme.MascotBody
 import com.imposter.party.ui.theme.NavInactive
+import com.imposter.party.ui.theme.Orange
 import com.imposter.party.ui.theme.Panel
+import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.Success
 import com.imposter.party.ui.theme.TextMuted
+import com.imposter.party.ui.theme.TextPrimary
 import com.imposter.party.ui.theme.TextSecondary
 import com.imposter.party.ui.theme.Track
 import com.imposter.party.ui.theme.Warning
 
-/** Home (issue #24). Mockup: docs/design/mockups/Main.dc.html. The bottom nav is drawn by the NavHost. */
+/**
+ * Home. An illustrated hero (sunburst, clouds, big Sus, the imposter count and two stat tiles) over
+ * a short list of cards. Layout reference: docs/design/mockups/Main.dc.html; style: design-system.md.
+ * The bottom nav is drawn by the NavHost.
+ */
 @Composable
 fun HomeScreen(
     savedGame: GameSession?,
@@ -82,69 +96,98 @@ fun HomeScreen(
     vm: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val d = state.defaults
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = BottomNavHeight + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        Header(state.gamesPlayed, onScores)
-        PlayerRail(state.players, onEditSetup)
-        savedGame?.let { ResumeCard(it, onResume, onDiscard) }
-        NextRoundCard(state, onStart = { onStartGame(state.players, state.imposters) }, onEditSetup = onEditSetup)
-        VaultCard(state.pairCount, state.categories.size, onOpenVault)
-        state.leader?.let { leader ->
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card)
-                    .clickable(role = Role.Button, onClick = onScores).padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Sus(mood = SusMood.HAPPY, size = 60.dp)
-                Column(Modifier.weight(1f)) {
-                    Text("${leader.displayName} leads", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        "${leader.totalPoints} pts · ${leader.imposterWins} imposter ${if (leader.imposterWins == 1) "win" else "wins"}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted,
-                    )
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = BottomNavHeight + 24.dp)) {
+        Hero(Pink) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("GETS", style = MaterialTheme.typography.displaySmall, color = TextPrimary, modifier = Modifier.weight(1f))
+                Row(
+                    Modifier.clip(CircleShape).background(Color.White).clickable(role = Role.Button, onClick = onScores)
+                        .semantics { contentDescription = "${state.gamesPlayed} games played. Open scores" }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(ImposterIcons.Trophy, contentDescription = null, tint = Warning, modifier = Modifier.size(22.dp))
+                    Text("${state.gamesPlayed}", style = MaterialTheme.typography.titleLarge, color = Warning)
+                }
+            }
+            // Sus on a little stage.
+            Box(Modifier.size(width = 220.dp, height = 150.dp), contentAlignment = Alignment.BottomCenter) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawOval(Color.White.copy(alpha = 0.55f), topLeft = Offset(size.width * 0.08f, size.height * 0.72f), size = Size(size.width * 0.84f, size.height * 0.26f))
+                    drawOval(Orange, topLeft = Offset(size.width * 0.2f, size.height * 0.76f), size = Size(size.width * 0.6f, size.height * 0.16f))
+                }
+                Sus(mood = SusMood.SUS, size = 136.dp, modifier = Modifier.padding(bottom = 10.dp))
+            }
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${state.imposters}", style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 72.sp), color = TextPrimary)
+                Text(
+                    if (state.players.isEmpty()) "imposter" else "in ${state.players.size}",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = TextPrimary,
+                    modifier = Modifier.padding(bottom = 10.dp),
+                )
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(
+                    ImposterIcons.Gauge,
+                    when (d.difficulty) { Difficulty.EASY -> "Easy"; Difficulty.NORMAL -> "Normal"; Difficulty.HARD -> "Hard" },
+                    "Level",
+                    Modifier.weight(1f),
+                )
+                StatTile(ImposterIcons.Timer, d.timerSeconds?.let { "${it}s" } ?: "Off", "Timer", Modifier.weight(1f))
+            }
+        }
+
+        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.enterStagger(0), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PrimaryButton(
+                    "Start game",
+                    onClick = { if (state.canQuickStart) onStartGame(state.players, state.imposters) else onEditSetup() },
+                    modifier = Modifier.weight(1.2f),
+                    height = 60.dp,
+                    leadingIcon = ImposterIcons.PlayFilled,
+                )
+                SecondaryButton("Edit setup", onEditSetup, modifier = Modifier.weight(1f))
+            }
+            savedGame?.let { ResumeCard(it, onResume, onDiscard) }
+            PlayerRail(state.players, onEditSetup, Modifier.enterStagger(1))
+            Box(Modifier.enterStagger(2)) { VaultCard(state.pairCount, state.categories.size, onOpenVault) }
+            state.leader?.let { leader ->
+                Row(
+                    Modifier.enterStagger(3).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card)
+                        .clickable(role = Role.Button, onClick = onScores).padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Sus(mood = SusMood.HAPPY, size = 60.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text("${leader.displayName} leads", style = MaterialTheme.typography.titleLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                            InfoPill(ImposterIcons.Star, "${leader.totalPoints} pts", Orange)
+                            InfoPill(ImposterIcons.Mask, "${leader.imposterWins}", Primary)
+                        }
+                    }
+                    Icon(ImposterIcons.Chevron, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp))
                 }
             }
         }
     }
 }
 
-@Composable
-private fun Header(gamesPlayed: Int, onScores: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Sus(mood = SusMood.SUS, size = 50.dp)
-            Text("Imposter", style = MaterialTheme.typography.displaySmall)
-        }
-        Row(
-            Modifier.clip(CircleShape).background(Card).clickable(role = Role.Button, onClick = onScores)
-                .semantics { contentDescription = "$gamesPlayed games played. Open scores" }
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(ImposterIcons.Trophy, contentDescription = null, tint = Warning, modifier = Modifier.size(22.dp))
-            Text("$gamesPlayed", style = MaterialTheme.typography.titleLarge, color = Warning)
-        }
-    }
-}
-
 /** The remembered crew on the inset track, with a dashed add button that opens setup. */
 @Composable
-private fun PlayerRail(players: List<String>, onAdd: () -> Unit) {
+private fun PlayerRail(players: List<String>, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        Modifier.fillMaxWidth().clip(CircleShape).background(Track).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().clip(CircleShape).background(Track).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (players.isEmpty()) {
+            Text("Add your crew", style = MaterialTheme.typography.labelLarge, color = TextMuted, modifier = Modifier.padding(start = 10.dp))
+        }
         players.forEachIndexed { i, name ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(52.dp)) {
                 PlayerAvatar(name, i, size = 46.dp)
@@ -165,74 +208,19 @@ private fun PlayerRail(players: List<String>, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun NextRoundCard(state: HomeUiState, onStart: () -> Unit, onEditSetup: () -> Unit) {
-    val players = state.players.size
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Next round", style = MaterialTheme.typography.headlineSmall)
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Card).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.BottomCenter) {
-                // Dotted arc: imposters vs the crew.
-                val share = if (players > 0) state.imposters.toFloat() / players else 0.2f
-                Canvas(Modifier.fillMaxSize().padding(top = 16.dp)) {
-                    val w = 12.dp.toPx()
-                    val r = size.width / 2 - w
-                    val topLeft = Offset(size.width / 2 - r, size.height - r)
-                    val arc = Size(r * 2, r * 2)
-                    val dots = PathEffect.dashPathEffect(floatArrayOf(1f, 17.dp.toPx()))
-                    drawArc(Border, 180f, 180f, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round, pathEffect = dots))
-                    drawArc(Accent, 180f, 180f * share, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round, pathEffect = dots))
-                }
-                Sus(mood = SusMood.WINK, size = 40.dp, modifier = Modifier.align(Alignment.BottomStart).offset(x = (-8).dp))
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${state.imposters}", style = MaterialTheme.typography.displayLarge.copy(fontSize = 88.sp, lineHeight = 88.sp, letterSpacing = (-3).sp))
-                    Text(if (players > 0) "of $players" else "", style = MaterialTheme.typography.headlineLarge, color = TextSecondary, modifier = Modifier.padding(bottom = 12.dp))
-                }
-            }
-            Text(
-                if (state.imposters == 1) "imposter hiding in your crew" else "imposters hiding in your crew",
-                style = MaterialTheme.typography.bodyLarge,
-                color = TextSecondary,
-            )
-            Text(settingsLine(state), style = MaterialTheme.typography.bodySmall, color = NavInactive, modifier = Modifier.padding(top = 4.dp))
-            Row(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryButton(
-                    "Start game",
-                    onClick = { if (state.canQuickStart) onStart() else onEditSetup() },
-                    modifier = Modifier.weight(1.2f),
-                    height = 60.dp,
-                )
-                SecondaryButton("Edit setup", onEditSetup, modifier = Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-private fun settingsLine(state: HomeUiState): String {
-    val d = state.defaults
-    val difficulty = when (d.difficulty) {
-        Difficulty.EASY -> "Easy"
-        Difficulty.NORMAL -> "Normal"
-        Difficulty.HARD -> "Hard"
-    }
-    val timer = d.timerSeconds?.let { "${it}s timer" } ?: "No timer"
-    val crew = if (state.players.size < 3) "Add 3+ players" else "Random category"
-    return "$crew · $difficulty · $timer"
-}
-
-@Composable
 private fun VaultCard(pairs: Int, categories: Int, onOpen: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(28.dp)).background(Card)) {
         Box(Modifier.width(140.dp).fillMaxSize().background(Panel), contentAlignment = Alignment.Center) {
-            MiniCard("Apple", Success, Color(0xFF0B2A20), -14f, Modifier.offset(x = (-22).dp, y = (-4).dp))
-            MiniCard("Orchard", Warning, Color(0xFF3A2600), 12f, Modifier.offset(x = 22.dp, y = (-8).dp))
+            MiniCard("Apple", Pink, Color(0xFF3B0A24), -14f, Modifier.offset(x = (-22).dp, y = (-4).dp))
+            MiniCard("Orchard", Orange, Color(0xFF3A1A00), 12f, Modifier.offset(x = 22.dp, y = (-8).dp))
             MiniCard("?", MascotBody, Color.White, -3f, Modifier.offset(y = 10.dp).border(4.dp, Panel, RoundedCornerShape(12.dp)), big = true)
         }
         Column(Modifier.padding(16.dp).fillMaxSize(), verticalArrangement = Arrangement.Center) {
             Text("Word vault", style = MaterialTheme.typography.titleLarge)
-            Text("$pairs pairs · $categories categories · works offline", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                InfoPill(ImposterIcons.Vault, "$pairs", Orange)
+                InfoPill(ImposterIcons.Grid, "$categories", Primary)
+            }
             Spacer(Modifier.height(8.dp))
             Box(
                 Modifier.clip(CircleShape).background(Primary).clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 20.dp, vertical = 10.dp),
@@ -255,10 +243,10 @@ private fun MiniCard(text: String, fill: Color, ink: Color, angle: Float, modifi
 @Composable
 private fun ResumeCard(saved: GameSession, onResume: () -> Unit, onDiscard: () -> Unit) {
     val where = when (val p = saved.phase) {
-        is GamePhase.CardDistribution -> "Dealing cards · ${p.currentIndex} of ${saved.players.size} seen"
-        is GamePhase.Discussion -> "Round ${p.round} · clues"
-        is GamePhase.Voting -> "Round ${p.round} · voting"
-        is GamePhase.VoteReveal -> "Round ${p.round.number} · results"
+        is GamePhase.CardDistribution -> "Card ${p.currentIndex + 1}/${saved.players.size}"
+        is GamePhase.Discussion -> "Round ${p.round}"
+        is GamePhase.Voting -> "Round ${p.round} vote"
+        is GamePhase.VoteReveal -> "Round ${p.round.number}"
         is GamePhase.FinalGuess -> "Final guess"
         is GamePhase.Finished -> "Finished"
     }
@@ -270,7 +258,10 @@ private fun ResumeCard(saved: GameSession, onResume: () -> Unit, onDiscard: () -
             Sus(mood = SusMood.SHOCK, size = 52.dp)
             Column {
                 Text("Game in progress", style = MaterialTheme.typography.titleLarge)
-                Text("${saved.players.size} players · $where", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    InfoPill(ImposterIcons.Users, "${saved.players.size}", Pink)
+                    InfoPill(ImposterIcons.Flag, where, Primary)
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

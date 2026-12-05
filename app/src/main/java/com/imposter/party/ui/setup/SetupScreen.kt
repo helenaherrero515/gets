@@ -48,7 +48,10 @@ import com.imposter.party.domain.models.Difficulty
 import com.imposter.party.domain.models.GameSettings
 import com.imposter.party.ui.components.ChoiceChip
 import com.imposter.party.ui.components.CircleIconButton
+import com.imposter.party.ui.components.IconChip
 import com.imposter.party.ui.components.ImposterIcons
+import com.imposter.party.ui.components.InfoPill
+import com.imposter.party.ui.components.SectionHeader
 import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.SegmentedControl
@@ -60,6 +63,8 @@ import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.Danger
 import com.imposter.party.ui.theme.InputFill
 import com.imposter.party.ui.theme.NavInactive
+import com.imposter.party.ui.theme.Orange
+import com.imposter.party.ui.theme.Pink
 import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.SurfaceRaised
 import com.imposter.party.ui.theme.TextMuted
@@ -92,7 +97,7 @@ fun SetupScreen(
             WordSourcePicker(state, vm)
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionTitle("Difficulty")
+                SectionHeader("Difficulty", ImposterIcons.Gauge, Primary)
                 val levels = Difficulty.entries
                 SegmentedControl(
                     options = listOf("Easy", "Normal", "Hard"),
@@ -140,9 +145,8 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) =
 private fun Players(state: SetupUiState, vm: SetupViewModel) {
     val form = state.form
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            SectionTitle("Players", Modifier.weight(1f))
-            Text("${form.players.size} of 20", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+        SectionHeader("Players", ImposterIcons.Users, Pink) {
+            Text("${form.players.size}/20", style = MaterialTheme.typography.titleSmall, color = TextMuted)
         }
         if (form.players.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -229,10 +233,14 @@ private fun ImposterStepper(imposters: Int, players: Int, max: Int, onChange: (I
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        IconChip(ImposterIcons.Mask, Primary, 40.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle("Imposters")
             val civilians = (players - imposters).coerceAtLeast(0)
-            Text("$imposters vs $civilians civilians · max $max", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                InfoPill(ImposterIcons.Users, "$civilians", Pink)
+                InfoPill(ImposterIcons.Flag, "max $max", Orange)
+            }
         }
         CircleIconButton(ImposterIcons.Minus, "Fewer imposters", { onChange(-1) }, container = SurfaceRaised, enabled = imposters > 1)
         Text("$imposters", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.widthIn(min = 28.dp))
@@ -245,12 +253,11 @@ private fun ImposterStepper(imposters: Int, players: Int, max: Int, onChange: (I
 private fun WordSourcePicker(state: SetupUiState, vm: SetupViewModel) {
     val form = state.form
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            SectionTitle("Category", Modifier.weight(1f))
-            Text("${state.matchingPairs} words", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+        SectionHeader("Category", ImposterIcons.Grid, Orange) {
+            InfoPill(ImposterIcons.Vault, "${state.matchingPairs}", Orange)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceChip("Random", form.source == WordSource.Random, { vm.selectSource(WordSource.Random) })
+            ChoiceChip("Random", form.source == WordSource.Random, { vm.selectSource(WordSource.Random) }, icon = ImposterIcons.Shuffle)
             state.categories.filter { !it.isCustom }.forEach { c ->
                 val source = WordSource.InCategory(c.id)
                 ChoiceChip(c.name, form.source == source, { vm.selectSource(source) })
@@ -259,7 +266,7 @@ private fun WordSourcePicker(state: SetupUiState, vm: SetupViewModel) {
                 val source = WordSource.InCategory(c.id)
                 ChoiceChip(c.name, form.source == source, { vm.selectSource(source) })
             }
-            ChoiceChip("My words", form.source == WordSource.MyWords, { vm.selectSource(WordSource.MyWords) })
+            ChoiceChip("My words", form.source == WordSource.MyWords, { vm.selectSource(WordSource.MyWords) }, icon = ImposterIcons.Star)
         }
         if (form.source != WordSource.MyWords) {
             Row(
@@ -268,7 +275,9 @@ private fun WordSourcePicker(state: SetupUiState, vm: SetupViewModel) {
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Include my words", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                IconChip(ImposterIcons.Star, Pink, 28.dp)
+                Spacer(Modifier.size(10.dp))
+                Text("Mix in my words", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 Spacer(Modifier.size(8.dp))
                 Switch(
                     checked = form.includeCustomWords,

@@ -39,6 +39,7 @@ import com.imposter.party.domain.game.GamePhase
 import com.imposter.party.ui.components.ImposterIcons
 import com.imposter.party.ui.components.InfoNote
 import com.imposter.party.ui.components.PrimaryButton
+import com.imposter.party.ui.feedback.LocalFeedback
 import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
@@ -61,7 +62,8 @@ fun FinalGuessScreen(game: GameViewModel) {
     val phase = s.phase as? GamePhase.FinalGuess ?: return
     val name = s.players.first { it.id == phase.imposterId }.name
     var guess by rememberSaveable(phase.imposterId) { mutableStateOf("") }
-    val submit = { if (guess.isNotBlank()) game.submitFinalGuess(guess) }
+    val feedback = LocalFeedback.current
+    val submit = { if (guess.isNotBlank()) { feedback.lock(); game.submitFinalGuess(guess) } }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
         Column(
@@ -72,7 +74,7 @@ fun FinalGuessScreen(game: GameViewModel) {
             Sus(mood = SusMood.SUS, size = 120.dp)
             Text("Caught you, $name!", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
             Text(
-                "One last chance: guess the civilians' word to steal the win.",
+                "Guess the word to steal the win.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
@@ -91,12 +93,12 @@ fun FinalGuessScreen(game: GameViewModel) {
                         Modifier.fillMaxSize().background(InputFill, CircleShape).border(2.dp, Border, CircleShape).padding(horizontal = 20.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (guess.isEmpty()) Text("The civilians' word is…", style = MaterialTheme.typography.titleLarge, color = NavInactive)
+                        if (guess.isEmpty()) Text("The word is…", style = MaterialTheme.typography.titleLarge, color = NavInactive)
                         inner()
                     }
                 },
             )
-            InfoNote(ImposterIcons.Info, Accent, "Only one try. Spelling counts, capitals and extra spaces don't.")
+            InfoNote(ImposterIcons.Info, Accent, "One try. Capitals don't matter.")
         }
         Spacer(Modifier.height(16.dp))
         PrimaryButton("Lock in my guess", onClick = submit, enabled = guess.isNotBlank(), leadingIcon = ImposterIcons.Lock)

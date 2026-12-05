@@ -44,6 +44,26 @@ object ImposterIcons {
     val Eye = icon("eye", 2.4f, "M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z", circle(12f, 12f, 3f))
     val Chevron = icon("chevron", 3f, "M9 5l7 7-7 7")
 
+    val Users = icon("users", 2.2f, "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", circle(9f, 7f, 4f), "M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8")
+    val Mask = icon("mask", 2.2f, "M2 10c0-2 2-3 4-3h12c2 0 4 1 4 3v1c0 3-2 6-5 6-2 0-3-2-5-2s-3 2-5 2c-3 0-5-3-5-6z", "M7 11h3M14 11h3")
+    val Grid = icon("grid", 2.2f, roundRect(3f, 3f, 7f, 7f, 1.5f), roundRect(14f, 3f, 7f, 7f, 1.5f), roundRect(3f, 14f, 7f, 7f, 1.5f), roundRect(14f, 14f, 7f, 7f, 1.5f))
+    val Gauge = icon("gauge", 2.4f, "M12 14l4-4", "M3.3 19a10 10 0 1 1 17.4 0")
+    val Shuffle = icon("shuffle", 2.4f, "M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5")
+    val Sparkle = icon("sparkle", 2.2f, "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z", "M19 17v4M17 19h4")
+    val Crown = icon("crown", 2.2f, "M2 18l2-11 5 5 3-7 3 7 5-5 2 11z", "M4 21h16")
+    val Volume = icon("volume", 2.2f, "M11 5L6 9H2v6h4l5 4V5z", "M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14")
+    val Vibrate = icon("vibrate", 2.2f, roundRect(8f, 4f, 8f, 16f, 2f), "M4 8v8M20 8v8")
+    val Waves = icon("waves", 2.2f, "M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18")
+    val Smile = icon("smile", 2.2f, circle(12f, 12f, 9f), "M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01")
+    val Shield = icon("shield", 2.2f, "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z")
+    val Chat = icon("chat", 2.2f, "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z")
+    val Ballot = icon("ballot", 2.4f, roundRect(3f, 3f, 18f, 18f, 4f), "M8 12l3 3 5-6")
+    val Database = icon("database", 2.2f, "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z", "M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3")
+    val Star = icon("star", 2.2f, "M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z")
+    val Flag = icon("flag", 2.4f, "M4 22V4M4 4h12l-2 4 2 4H4")
+    val Hand = icon("hand", 2.2f, "M7 11V5a2 2 0 0 1 4 0v5M11 10V3a2 2 0 0 1 4 0v7M15 10V5a2 2 0 0 1 4 0v9a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3 14a2 2 0 0 1 3.4-2L7 13")
+    val Phone = icon("phone", 2.2f, roundRect(6f, 2f, 12f, 20f, 3f), "M11 18h2")
+
     private fun circle(cx: Float, cy: Float, r: Float) =
         "M${cx - r},$cy a$r,$r 0 1,0 ${2 * r},0 a$r,$r 0 1,0 ${-2 * r},0 Z"
 

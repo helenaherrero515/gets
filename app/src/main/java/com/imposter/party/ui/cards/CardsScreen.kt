@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -30,6 +33,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imposter.party.domain.game.GameEngine
 import com.imposter.party.domain.game.GamePhase
 import com.imposter.party.domain.models.Role
+import com.imposter.party.ui.components.HeroBackdrop
+import com.imposter.party.ui.theme.Orange
+import com.imposter.party.ui.theme.TextPrimary
 import com.imposter.party.ui.components.HiddenCard
 import com.imposter.party.ui.components.ImposterIcons
 import com.imposter.party.ui.components.InfoNote
@@ -63,10 +69,12 @@ fun CardsScreen(game: GameViewModel) {
 
     // Identical cue for every reveal, whatever the role.
     val reveal = {
-        feedback.tap()
+        feedback.reveal()
         game.revealCard()
     }
 
+    Box(Modifier.fillMaxSize()) {
+    HeroBackdrop(Orange, Modifier.height(330.dp))
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
     Column(
         Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -77,18 +85,18 @@ fun CardsScreen(game: GameViewModel) {
             Text(
                 "CARD ${phase.currentIndex + 1} OF ${s.players.size}",
                 style = MaterialTheme.typography.labelMedium.copy(letterSpacing = MaterialTheme.typography.labelMedium.letterSpacing * 0.5f),
-                color = TextMuted,
+                color = TextPrimary,
             )
-            ProgressSegments(total = s.players.size, current = phase.currentIndex)
+            ProgressSegments(total = s.players.size, current = phase.currentIndex, onHero = true)
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 if (revealed == null) "Pass the phone to" else "Keep it secret,",
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
-                color = TextSecondary,
+                color = TextPrimary,
             )
-            Text(holder.name, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, maxLines = 2)
+            Text(holder.name, style = MaterialTheme.typography.displayLarge, color = TextPrimary, textAlign = TextAlign.Center, maxLines = 2)
         }
 
         // The flip keys only on hidden/revealed, never on the role, so every card animates the same.
@@ -109,7 +117,7 @@ fun CardsScreen(game: GameViewModel) {
                 InfoNote(
                     ImposterIcons.EyeOff,
                     Warning,
-                    "Only ${holder.name} looks. Everyone else, eyes off the screen. The card hides itself if the app closes.",
+                    "Only ${holder.name} looks.",
                 )
             } else {
                 SecretCard(role = shown.role, word = shown.assignedWord)
@@ -117,9 +125,10 @@ fun CardsScreen(game: GameViewModel) {
                 InfoNote(
                     ImposterIcons.Info,
                     Accent,
-                    if (shown.role == Role.IMPOSTER) "If you're caught, you get one guess at the word to steal the win."
-                    else "The imposter only has a clue. Find who doesn't know the word.",
-                    minLines = 2,
+                    if (shown.role == Role.IMPOSTER) "Caught? One guess at the word wins it."
+                    else "Find who only has a clue.",
+                    // Same box for both roles, whatever the sentence length.
+                    modifier = Modifier.heightIn(min = 64.dp),
                 )
             }
             }
@@ -136,4 +145,5 @@ fun CardsScreen(game: GameViewModel) {
             )
         }
     }
+}
 }

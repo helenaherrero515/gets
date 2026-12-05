@@ -8,8 +8,14 @@
 | Room DAOs, repositories, seeding | AndroidX Test + Room in-memory DB | `app/src/androidTest/` | Device/emulator (`./gradlew connectedAndroidTest`) |
 | Screens and flows | Compose UI testing | `app/src/androidTest/` | Device/emulator |
 
-Current state: 31 JVM unit tests, plus `SecretCardTest` (civilian and imposter
-cards have identical bounds; long words stay on the card) on the emulator.
+Current state: 31 JVM unit tests and 13 instrumented tests (run them one class at a time with
+`-Pandroid.testInstrumentationRunnerArguments.class=…` if a combined run is interrupted):
+`SecretCardTest` (civilian and imposter cards have identical bounds; long words
+fit), `DataLayerTest` (seeding and reseeding keep custom words, custom pair and
+category CRUD with cascade, scores only when tracking, persistence across
+reopen, active-game round trip) and `GameFlowTest` (tabs, setup validation,
+hide on background, a full game with a tie, revote, final guess and scoreboard
+clear, and back-button confirmation).
 
 Domain code takes a `kotlin.random.Random` parameter so tests pass a seeded
 instance and get deterministic shuffles.

@@ -5,6 +5,10 @@ The visual reference for v1.0 is the design canvas
 It has seven phone screens at 390 × 844 plus the mascot. Tokens are in
 [../design-system.md](../design-system.md).
 
+**Colour note:** the mockups are dark. Since Revision 2 the app uses a light
+theme around white, orange, violet and pink, so use the mockups for layout,
+sizes and copy only.
+
 | File | What it is |
 | --- | --- |
 | `Sus.svg` | Mascot source, `SUS` mood, 120 × 120 viewBox. Rebuild it as a Compose `ImageVector`. |
@@ -26,8 +30,8 @@ the .ttf files in `res/font` ([ADR 0003](../adr/0003-offline-only-no-internet-pe
 | Results | `Results.dc.html` | Sus (happy, 104, **green body** for a civilian win), "Civilians win!", "Paolo was the imposter". Two tiles: CIVILIANS *Apple* / IMPOSTER CLUE *Orchard*. Vote bars with counts + "Paolo eliminated in round 1". Points per avatar (+5, +5, +5, +3, 0). **Play again** + **Home**. |
 | Mascot | `Sus.dc.html` | Props: `size` 24–400, `mood` sus/happy/shock/wink (each mood is a face layer), `color` (default `#8B5CF6`; swatches violet, green, pink, blue). |
 
-Not designed yet (build them from the design system): **Discussion** (timer),
-**Final Guess**, **Scoreboard/History**, **Word Vault**, **Settings**.
+No mockup, so these were built from the design system: **Discussion** (timer),
+**Final Guess**, **Scoreboard/History**, **Word Vault** and **Settings**.
 
 ## Where the mockups differ from the rules
 
@@ -41,6 +45,6 @@ The rules win in each case:
    imposter only has a clue…" and the imposter card says "If you're caught…".
    That's text only, so it's allowed, but keep the note box the same height
    for both.
-3. **Word vault counts** ("312 pairs · 13 categories") are placeholders. Show
-   live counts from the database.
+3. **Word vault counts** ("312 pairs · 13 categories") are placeholders. The
+   app shows live counts from the database.
 4. **Fonts** are loaded from Google Fonts in the mockups; the app bundles them.

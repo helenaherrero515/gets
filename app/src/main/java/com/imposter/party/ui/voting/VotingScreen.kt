@@ -1,5 +1,8 @@
 package com.imposter.party.ui.voting
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +28,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,6 +52,7 @@ import com.imposter.party.domain.models.Player
 import com.imposter.party.domain.models.Role as PlayerRole
 import com.imposter.party.ui.components.ImposterIcons
 import com.imposter.party.ui.components.InfoNote
+import com.imposter.party.ui.components.SectionHeader
 import com.imposter.party.ui.components.Pill
 import com.imposter.party.ui.components.PlayerAvatar
 import com.imposter.party.ui.components.PrimaryButton
@@ -55,6 +61,9 @@ import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
 import com.imposter.party.ui.theme.Accent
+import com.imposter.party.ui.theme.Primary
+import com.imposter.party.ui.theme.Lavender
+import com.imposter.party.ui.theme.LocalReducedMotion
 import com.imposter.party.ui.theme.Border
 import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.Dashed
@@ -67,6 +76,7 @@ import com.imposter.party.ui.theme.TextPrimary
 import com.imposter.party.ui.theme.TextSecondary
 import com.imposter.party.ui.theme.Track
 import com.imposter.party.ui.theme.Warning
+import kotlinx.coroutines.delay
 
 /** Private Vote (issue #9) and the tally reveal (issue #10). Mockup: docs/design/mockups/Vote.dc.html. */
 @Composable
@@ -81,7 +91,7 @@ fun VotingScreen(game: GameViewModel) {
                 VoterHandOff(s, phase, voter) { readyVoterId = voter.id }
             } else {
                 val feedback = LocalFeedback.current
-                Ballot(s, phase, voter) { target -> feedback.tap(); game.submitVote(target) }
+                Ballot(s, phase, voter) { target -> feedback.lock(); game.submitVote(target) }
             }
         }
         is GamePhase.VoteReveal -> Reveal(s, phase, game::continueAfterReveal)
@@ -113,7 +123,7 @@ private fun VoterHandOff(s: GameSession, phase: GamePhase.Voting, voter: Player,
             Sus(mood = SusMood.SHOCK, size = 120.dp)
             Text("Pass the phone to", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
             Text(voter.name, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, maxLines = 2)
-            InfoNote(ImposterIcons.EyeOff, Warning, "Vote in private. Nobody sees a vote until everyone's done.")
+            InfoNote(ImposterIcons.EyeOff, Warning, "Vote in private. Results show at the end.")
         }
         PrimaryButton("I'm ${voter.name}, let me vote", onClick = onReady)
     }
@@ -178,7 +188,7 @@ private fun Ballot(s: GameSession, phase: GamePhase.Voting, voter: Player, onLoc
             leadingIcon = ImposterIcons.Lock,
         )
         Text(
-            "Votes stay hidden until everyone's done.",
+            "Hidden until everyone votes.",
             style = MaterialTheme.typography.bodySmall,
             color = TextMuted,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
@@ -245,17 +255,20 @@ private fun Reveal(s: GameSession, phase: GamePhase.VoteReveal, onContinue: () -
 @Composable
 private fun VoteBars(s: GameSession, tally: Map<String, Int>) {
     val max = tally.values.maxOrNull() ?: 1
+    val reduced = LocalReducedMotion.current
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Votes", style = MaterialTheme.typography.titleMedium)
-        tally.entries.sortedByDescending { it.value }.forEach { (id, n) ->
+        SectionHeader("Votes", ImposterIcons.Ballot, Primary)
+        tally.entries.sortedByDescending { it.value }.forEachIndexed { i, (id, n) ->
             val top = n == max
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(s.players.first { it.id == id }.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(90.dp), maxLines = 1)
                 Box(Modifier.weight(1f).height(14.dp).clip(CircleShape).background(Track)) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(n.toFloat() / max).clip(CircleShape).background(if (top) Accent else TextMuted))
+                    val grow = remember { Animatable(if (reduced) 1f else 0f) }
+                    LaunchedEffect(Unit) { delay(120L * i); grow.animateTo(1f, tween(600, easing = FastOutSlowInEasing)) }
+                    Box(Modifier.fillMaxHeight().fillMaxWidth((n.toFloat() / max) * grow.value.coerceAtLeast(0.01f)).clip(CircleShape).background(if (top) Accent else Lavender))
                 }
                 Text("$n", style = MaterialTheme.typography.titleSmall, color = if (top) TextPrimary else TextMuted)
             }

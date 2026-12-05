@@ -34,13 +34,24 @@ import com.imposter.party.domain.game.GameSession
 import com.imposter.party.domain.game.VoteOutcome
 import com.imposter.party.domain.models.Role
 import com.imposter.party.domain.models.Team
+import com.imposter.party.ui.components.HeroBackdrop
+import com.imposter.party.ui.theme.Orange
+import com.imposter.party.ui.theme.Pink
+import com.imposter.party.ui.components.IconChip
+import com.imposter.party.ui.components.ImposterIcons
 import com.imposter.party.ui.components.PlayerAvatar
+import com.imposter.party.ui.components.SectionHeader
+import com.imposter.party.ui.components.enterStagger
 import com.imposter.party.ui.components.PrimaryButton
 import com.imposter.party.ui.components.SecondaryButton
+import androidx.compose.runtime.LaunchedEffect
+import com.imposter.party.ui.feedback.LocalFeedback
+import com.imposter.party.ui.feedback.Sfx
 import com.imposter.party.ui.game.GameViewModel
 import com.imposter.party.ui.mascot.Sus
 import com.imposter.party.ui.mascot.SusMood
 import com.imposter.party.ui.theme.Accent
+import com.imposter.party.ui.theme.Primary
 import com.imposter.party.ui.theme.Card
 import com.imposter.party.ui.theme.Danger
 import com.imposter.party.ui.theme.MascotBody
@@ -58,31 +69,37 @@ fun ResultsScreen(game: GameViewModel, onPlayAgain: (GameSession) -> Unit, onHom
     val s = session ?: return
     val result = (s.phase as? GamePhase.Finished)?.result ?: return
     val civiliansWon = result.winner == Team.CIVILIANS
+    val feedback = LocalFeedback.current
+    LaunchedEffect(s.id) { feedback.play(Sfx.WIN) }
     val imposters = s.players.filter { s.assignments.getValue(it.id).role == Role.IMPOSTER }
     val names = s.players.associate { it.id to it.name }
     val indexOf = s.players.withIndex().associate { (i, p) -> p.id to i }
 
+    Box(Modifier.fillMaxSize()) {
+    HeroBackdrop(if (civiliansWon) Pink else Primary, Modifier.height(330.dp))
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Sus(mood = SusMood.HAPPY, bodyColor = if (civiliansWon) Success else MascotBody, size = 104.dp)
-            Text(if (civiliansWon) "Civilians win!" else "Imposters win!", style = MaterialTheme.typography.headlineLarge)
+            val onHero = if (civiliansWon) TextPrimary else androidx.compose.ui.graphics.Color.White
+            Sus(mood = SusMood.HAPPY, bodyColor = if (civiliansWon) MascotBody else Orange, size = 120.dp)
+            Text(if (civiliansWon) "Civilians win!" else "Imposters win!", style = MaterialTheme.typography.headlineLarge, color = onHero)
             Text(
-                imposters.joinToString(" and ") { it.name } + if (imposters.size == 1) " was the imposter" else " were the imposters",
+                imposters.joinToString(" & ") { it.name } + if (imposters.size == 1) " was the imposter" else " were the imposters",
                 style = MaterialTheme.typography.bodyLarge,
-                color = TextSecondary,
+                color = onHero,
+                modifier = Modifier.padding(bottom = 26.dp),
                 textAlign = TextAlign.Center,
             )
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                WordTile("CIVILIANS", s.wordPair.mainWord, Success, Modifier.weight(1f))
-                WordTile("IMPOSTER CLUE", s.wordPair.clueWord, Warning, Modifier.weight(1f))
+                WordTile("CIVILIANS", s.wordPair.mainWord, Success, ImposterIcons.Users, Modifier.weight(1f).enterStagger(0))
+                WordTile("IMPOSTER CLUE", s.wordPair.clueWord, Warning, ImposterIcons.Mask, Modifier.weight(1f).enterStagger(1))
             }
 
-            Section("Votes") {
+            Section("Votes", ImposterIcons.Ballot, Modifier.enterStagger(2)) {
                 s.rounds.forEach { round ->
                     val max = round.outcome.tally.values.maxOrNull() ?: 1
                     if (s.rounds.size > 1) Text("Round ${round.number}", style = MaterialTheme.typography.labelLarge, color = TextMuted)
@@ -114,35 +131,37 @@ fun ResultsScreen(game: GameViewModel, onPlayAgain: (GameSession) -> Unit, onHom
             }
 
             if (s.settings.scoreTracking) {
-                Section("Points this game") { Points(s, result.pointsEarned, indexOf) }
+                Section("Points this game", ImposterIcons.Star, Modifier.enterStagger(3)) { Points(s, result.pointsEarned, indexOf) }
             }
         }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton("Play again", { onPlayAgain(s) }, modifier = Modifier.weight(1.2f))
-            SecondaryButton("Home", onHome, modifier = Modifier.weight(1f), height = 62.dp)
+            SecondaryButton("Home", onHome, modifier = Modifier.weight(1f), height = 62.dp, leadingIcon = ImposterIcons.Home)
         }
+    }
     }
 }
 
 @Composable
-private fun WordTile(label: String, word: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+private fun WordTile(label: String, word: String, color: androidx.compose.ui.graphics.Color, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
     Column(
         modifier.clip(RoundedCornerShape(24.dp)).background(Card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        IconChip(icon, color, 30.dp)
         Text(label, style = MaterialTheme.typography.labelMedium, color = TextMuted)
         Text(word, style = MaterialTheme.typography.headlineSmall, color = color)
     }
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
+private fun Section(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(16.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        SectionHeader(title, icon, Primary)
         content()
     }
 }

@@ -2,7 +2,7 @@
   <img src="docs/design/Sus.svg" alt="Sus, the Imposter mascot" width="140">
 </p>
 
-<h1 align="center">Imposter</h1>
+<h1 align="center">GETS</h1>
 
 <p align="center">
   <b>Pass the phone. Give clues. Find the imposter.</b><br>
@@ -34,7 +34,7 @@
 
 ## About
 
-**Imposter** is a pass-and-play word game for one Android phone. The civilians
+**GETS** is a pass-and-play word game for one Android phone. The civilians
 each get a secret word; the imposter(s) only get a clue that hints at it. Players
 take turns giving clues, discuss, vote, and try to unmask the imposter before
 they work out the word.
@@ -201,12 +201,12 @@ revote, final guess, back-button and background-hide).
 
 | GitHub | Role | Project |
 | :-- | :-- | :-- |
-| [@helenaherrero515](https://github.com/helenaherrero515) | Full stack developer | Imposter — offline pass-and-play word game for Android |
+| [@helenaherrero515](https://github.com/helenaherrero515) | Full stack developer | GETS — offline pass-and-play word game for Android |
 
 ---
 
 <p align="center">
-  <b>Imposter</b><br>
+  <b>GETS</b><br>
   Pass the phone. Give clues. Find the imposter. 🕵️<br>
   <i>For my friends. I miss you all.</i>
 </p>

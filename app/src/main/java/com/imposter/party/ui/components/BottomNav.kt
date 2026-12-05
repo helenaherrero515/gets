@@ -108,11 +108,11 @@ fun BottomNav(current: NavTab?, onTab: (NavTab) -> Unit, onPlay: () -> Unit, mod
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NavItem("Home", ImposterIcons.Home, current == NavTab.HOME) { onTab(NavTab.HOME) }
-            NavItem("Words", ImposterIcons.Vault, current == NavTab.WORDS) { onTab(NavTab.WORDS) }
+            NavItem("Home", ImposterIcons.Home, ImposterIcons.HomeSolid, current == NavTab.HOME) { onTab(NavTab.HOME) }
+            NavItem("Words", ImposterIcons.Vault, ImposterIcons.VaultSolid, current == NavTab.WORDS) { onTab(NavTab.WORDS) }
             Box(Modifier.weight(1f))
-            NavItem("Scores", ImposterIcons.Scores, current == NavTab.SCORES) { onTab(NavTab.SCORES) }
-            NavItem("Settings", ImposterIcons.Settings, current == NavTab.SETTINGS) { onTab(NavTab.SETTINGS) }
+            NavItem("Scores", ImposterIcons.Scores, ImposterIcons.ScoresSolid, current == NavTab.SCORES) { onTab(NavTab.SCORES) }
+            NavItem("Settings", ImposterIcons.Settings, ImposterIcons.SettingsSolid, current == NavTab.SETTINGS) { onTab(NavTab.SETTINGS) }
         }
         // Play pops out of the bar.
         Row(Modifier.fillMaxWidth().padding(bottom = 22.dp)) {
@@ -122,32 +122,38 @@ fun BottomNav(current: NavTab?, onTab: (NavTab) -> Unit, onPlay: () -> Unit, mod
 }
 
 @Composable
-private fun RowScope.NavItem(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
+/**
+ * One tab. Selecting it lifts and tilts the icon and fades it from the light [icon] to the solid
+ * [selectedIcon], which plays its Jiggicons motion and sound when the pack is built in.
+ */
+private fun RowScope.NavItem(label: String, icon: ImageVector, selectedIcon: ImageVector, selected: Boolean, onClick: () -> Unit) {
     val reduced = LocalReducedMotion.current
     val feedback = LocalFeedback.current
+    val player = rememberJiggPlayer()
     val color by animateColorAsState(if (selected) Primary else NavInactive, Motion.fade(), label = "navColor")
     val lift by animateFloatAsState(if (selected && !reduced) 1f else 0f, Motion.snappy(), label = "navLift")
+    val solid by animateFloatAsState(if (selected) 1f else 0f, Motion.fade(), label = "navSolid")
     Column(
         Modifier
             .weight(1f)
             .padding(horizontal = 3.dp)
             .clip(RoundedCornerShape(20.dp))
-            .selectable(selected = selected, role = Role.Tab) { feedback.select(); onClick() }
+            .selectable(selected = selected, role = Role.Tab) { if (selected) feedback.select() else feedback.tapIcon(selectedIcon, player) { select() }; onClick() }
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(26.dp).graphicsLayer {
+        Box(
+            Modifier.size(26.dp).graphicsLayer {
                 val sc = 1f + 0.1f * lift
                 scaleX = sc; scaleY = sc
                 translationY = -2.dp.toPx() * lift
                 rotationZ = -6f * lift
             },
-        )
+        ) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.matchParentSize().graphicsLayer { alpha = 1f - solid })
+            AppIcon(selectedIcon, color, Modifier.matchParentSize().graphicsLayer { alpha = solid }, player)
+        }
         Text(label, style = MaterialTheme.typography.labelSmall, color = color)
     }
 }
@@ -158,9 +164,10 @@ private fun RowScope.PlayItem(onPlay: () -> Unit) {
     val pressed by interaction.collectIsPressedAsState()
     val reduced = LocalReducedMotion.current
     val feedback = LocalFeedback.current
+    val player = rememberJiggPlayer()
     val press by animateFloatAsState(if (pressed) 1f else 0f, Motion.press(), label = "playPress")
     Column(
-        Modifier.weight(1f).clickable(interaction, indication = null, role = Role.Button, onClickLabel = "Play") { feedback.tap(); onPlay() },
+        Modifier.weight(1f).clickable(interaction, indication = null, role = Role.Button, onClickLabel = "Play") { feedback.tapIcon(ImposterIcons.PlayFilled, player); onPlay() },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -186,12 +193,7 @@ private fun RowScope.PlayItem(onPlay: () -> Unit) {
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                ImposterIcons.PlayFilled,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(30.dp).graphicsLayer { translationY = press * 1.5.dp.toPx() },
-            )
+            AppIcon(ImposterIcons.PlayFilled, Color.White, Modifier.size(30.dp).graphicsLayer { translationY = press * 1.5.dp.toPx() }, player)
         }
     }
 }

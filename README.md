@@ -178,6 +178,7 @@ Building a signed APK is described in [build-and-release.md](docs/build-and-rele
 | [Testing](docs/testing.md) | Test strategy, what each layer must cover, offline/device checklist |
 | [Build & release](docs/build-and-release.md) | Toolchain, building debug/release APKs, signing-key handling |
 | [Meme reactions](docs/memes.md) | "MALI!" cards on wrong votes and guesses; adding your own meme images |
+| [Icons](docs/icons.md) | Jiggicons with their motion and sounds; building the licensed pack, which is never committed |
 | [Decision records](docs/adr/) | Why the key technical choices were made |
 
 ### Project Layout
@@ -193,6 +194,7 @@ app/src/main/java/com/imposter/party/
 └── MainActivity.kt
 app/src/main/assets/word_pairs.json   Bundled offline word database (generated).
 tools/build_word_pairs.py             Source of the built-in word list; regenerates the JSON.
+tools/build_icons.py                  Builds the licensed Jiggicons pack into git-ignored app/src/iconpack/.
 ```
 
 ---

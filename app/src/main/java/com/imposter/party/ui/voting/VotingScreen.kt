@@ -1,5 +1,6 @@
 package com.imposter.party.ui.voting
 
+import com.imposter.party.ui.components.decorBackground
 import com.imposter.party.ui.components.awaitOpen
 import com.imposter.party.ui.theme.LocalEntranceGate
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -180,7 +181,7 @@ private fun Ballot(s: GameSession, phase: GamePhase.Voting, voter: Player, onLoc
     val chosen = targets.firstOrNull { it.id == choice }
     val feedback = LocalFeedback.current
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
+    Column(Modifier.fillMaxSize().decorBackground(seed = 3).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
         val scroll = rememberScrollState()
         Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Header(s, phase)
@@ -320,7 +321,7 @@ private fun Reveal(s: GameSession, phase: GamePhase.VoteReveal, onContinue: () -
         translationY = (1f - v) * 10.dp.toPx()
     }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
+    Column(Modifier.fillMaxSize().decorBackground(seed = 0).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
         val scroll = rememberScrollState()
         Column(
             Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll),

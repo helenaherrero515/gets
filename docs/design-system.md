@@ -30,6 +30,8 @@ is for icons, strokes and progress only.
 | `pinkText` | `#BE185D` | Text-safe pink |
 | `success` | `#15803D` | Civilians win, correct guess |
 | `danger` | `#B91C1C` | Errors, destructive actions, "MALI!" |
+| `imposterRed` / `imposterRedDeep` | `#DC2626` / `#A3141B` | The imposter's card face and imposter tokens (white text: 4.8:1 / 7.9:1) |
+| `imposterRedLight` | `#FF6B5E` | Sparks and glows around the imposter card |
 | `text` | `#24123F` | Primary text (deep violet ink) |
 | `textSecondary` | `#4B3B66` | Secondary text |
 | `textMuted` | `#6B5B84` | Hints, captions, inactive nav |
@@ -55,7 +57,7 @@ and labels use 700–800.
 | Circle buttons | 44–52dp. On a `primary` fill the icon is white, never ink (ink on violet is about 3:1; white is 5.7:1) |
 | Chips | 44dp tall, radius 22, 2dp border; selected = `primary` fill and border |
 | Segmented control | `track` container, padding 4; a `primary` thumb slides to the selected segment, which has a white label |
-| Secret card | 300 × 380dp, radius 36, 3dp `border` stroke, `cardDots` pattern, deep drop shadow. Sus is pinned to the top, so it sits in exactly the same spot on both roles' cards; the text is centred below it. The vote hand-off uses the same frame as a sealed ballot |
+| Secret card | 300 × 380dp, radius 36, inset 12dp inner border, deep coloured shadow. Back: violet gradient, diamond lattice, corner twinkles, Sus on a light medallion, white "Tap to reveal" pill; the vote hand-off uses the same back as a sealed ballot. Civilian face: white, `cardDots`, "YOUR WORD" violet pill, squiggle divider. Imposter face: `imposterRed` → `imposterRedDeep` with faint stripes, "Imposter" tilted, the clue on a white tag ([ADR 0006](adr/0006-imposter-card-is-red.md)). Sus is pinned to the top of both faces |
 | Inputs | `PillTextField`: pill, 52–60dp, white fill, 2dp `border`; `accent` border and a soft halo while focused, `danger` on error |
 | Dialogs | `ImposterDialog`: white card, radius 32, Sus, centred title and text, actions stacked full width (confirm on top, `Danger button` when destructive). No stock Material dialogs |
 | Cards | Corner radius 24–36dp (24 for list cards, 36 for the Secret Card and hero cards) |
@@ -99,9 +101,9 @@ enum class SusMood { SUS, HAPPY, SHOCK, WINK }
 | Vote screen | `SHOCK` | default |
 | Results | `HAPPY` | default violet on the pink hero when civilians win; orange on the violet hero when imposters win |
 
-The Secret Card shows the mascot the same way for both roles (`SUS`, 72dp),
-even though the mockups differ. See
-[design/README.md](design/README.md#where-the-mockups-differ-from-the-rules).
+The Secret Card shows Sus at 72dp in the same spot for both roles: `HAPPY` on
+the civilian face, `SUS` on the imposter's red face
+([ADR 0006](adr/0006-imposter-card-is-red.md)).
 
 ## Screens
 
@@ -125,10 +127,29 @@ and very little copy.
 - **Icons instead of sentences**: `SectionHeader` (icon chip + title),
   `IconChip`, and `InfoPill` (icon + a number or one word). Rule of thumb: if
   a line only reports a setting or a count, make it a pill.
+- **Icon set**: Jiggicons, duotone with a 2.0 line, and solid for the selected
+  tab, Play and the imposter tokens. Every control with an icon plays that
+  icon's own motion and sound when tapped (`AppIcon`, `Feedback.tapIcon`). The
+  set is licensed and built locally, never committed; without it the app falls
+  back to its own drawings and plain tap sounds ([icons.md](icons.md)).
 - **Bottom bar**: a floating white bar with rounded corners. One soft violet
   tile slides to the selected tab (passing under Play when it crosses it) and
   the tab's icon lifts and tilts. Play is a raised round button with a white
   ring. The bar slides away as a whole during a game.
+- **Category art** (`components/CategoryArt.kt`): a 48 × 48 sticker per
+  built-in category (flat fills, a chunky ink outline, kawaii faces with Sus's
+  blush) and a colour set: `fill`, a darker `edge`, a same-hue `ink` for text
+  and a pastel `soft`. Custom categories get a smiling star, coloured by id.
+  Category chips on Setup and in the pair dialog show the sticker too.
+- **Word Vault**: square category tiles (art on a soft halo, the name in the
+  category's ink, a count badge, a pressable bottom edge) open into the
+  category's own hero. Word pairs are folders: the main word on the front
+  pocket with one to three difficulty stars and the category sticker on its
+  lip; the clue is on a ruled paper inside, blacked out until the folder is
+  tapped. The first folder is a dashed "Add pair".
+- **Crew tokens** (`CrewTokens`): the players as small round tokens, the
+  imposters red with a mask. The imposter steppers on Home and Setup use them
+  instead of counts in pills.
 
 ## Motion
 
@@ -153,12 +174,16 @@ Tokens live in `ui/theme/Motion.kt`, reusable modifiers in
 | Sus | `ui/mascot/Sus.kt`: body, eyes and mouth layers. SUS floats, blinks and side-eyes; HAPPY hops; SHOCK jumps then trembles; WINK tilts and sways. A mood change squashes and stretches |
 | Screens | Drilling in (Home → Setup) slides a tenth of the width and fades; Back reverses it. Between scenes of a game (deal, clues, vote, final guess, results) a fade-through: the old screen fades out in 110 ms and the next settles in from 94%. Tabs cross-fade. The bottom bar slides away as a whole during a game |
 | Buttons | Shrink to 97% on press while the dark bottom edge compresses from 5 to 2dp and the label travels down with it. Enabling or disabling fades |
+| Icons | Tapping a button, tab or chip plays its Jiggicon's own motion (baked at 60 fps, about a second) with its sound instead of the plain tap; a selected tab fades from duotone to solid as it plays. Reduce motion keeps the sound only |
 | Selection | Segmented controls slide their thumb; the white labels are a second layer clipped to the thumb, so text turns white exactly as the thumb passes. The bottom bar slides one tile between tabs. Chips and ballot rows fade their colours; the ballot's check springs out of its ring |
 | Numbers | `RollingNumber`: a stepper's count rolls up when it grows and down when it shrinks. Vote counts tick up with their bars |
 | Inputs | Focus fades in a violet border and halo; the placeholder dims so the cursor stays clear |
-| Lists | `Modifier.enterStagger(index)`: fade and a 14dp rise, 40 ms apart (capped). `Modifier.popIn()` for hero elements and new player chips. Decorative: they never block a tap |
+| Lists | `Modifier.enterStagger(index)`: fade and a 14dp rise, 40 ms apart (capped). `Modifier.popIn()` for hero elements and new player chips. `Modifier.dealIn(index)` for tiles and folders: dealt in from 85% with an 18dp rise and a turn that wobbles out, 35 ms apart. Decorative: they never block a tap |
+| Word Vault | Category art bobs and sways, out of step tile to tile. Opening a category flies its art from the tile into the header (shared element) while the grid zooms away and the folders are dealt in; Back reverses it, and the grid is not dealt again. A folder's paper springs up to show the clue as the marker bars fade, and drops back on a second tap |
+| Steppers | Imposter tokens pop and fade to red or white as the count changes. A capped "+" shakes and a hint slides in ("5+ players for 2 imposters") instead of sitting disabled |
+| Backgrounds | `Modifier.decorBackground(seed)`: three soft blobs and a few confetti shapes drifting near the top of screens without a hero (setup, clues, ballot, vote reveal, final guess) |
 | Scrolling | `Modifier.fadingEdges(state)`: content fades at an edge that has more to scroll, instead of a hard cut above a pinned button, and under the status bar on screens that scroll beneath it |
-| Cards | Revealing turns the card over in 3D (spring, about 300 ms to flat with a slight overshoot), lifting mid-turn. The secret face is only composed once the card is past edge-on, and the tip under it fades in with the face. Identical for both roles. **Hiding is instant**, with no animation, for privacy. The next player's name rises in |
+| Cards | Face down, the card bobs, glows softly and a band of light sweeps across its back. Revealing turns it over in 3D (spring, about 300 ms to flat with a slight overshoot), lifting mid-turn. The secret face is only composed once the card is past edge-on, and the tip under it fades in with the face. As the face lands, a ring ripples out and sparks burst in the face's colours; the civilian's word pops in from 80%, the imposter's "Imposter" stamps down from 160% and the red card shakes. Sound and haptics are identical for both roles. **Hiding is instant**, with no animation, for privacy. The next player's name rises in |
 | Vote reveal | Staged like a game show: "The votes are in…", the bars grow while the counts tick up, then the verdict pops in (`VERDICT_LANDS_MS`) and Sus reacts. Everything is in the layout from the start, so nothing jumps and TalkBack reads it at once. A wrong vote's "MALI!" waits for the verdict and is skipped if the players have already moved on. Ballots swap without a cross-fade, so a locked-in vote never lingers |
 | Timer | The ring sweeps continuously (one linear animation over the time left, read only when drawing); the last ten seconds pulse; the ring shakes once at zero. The card eases to its new height when the ring appears |
 | Results | Sus pops in, the cards cascade, the bars grow, then `ConfettiBurst` fires once from both sides (about 2.6 s, draw phase only). All of it waits until a "MALI!" card is closed |
@@ -178,8 +203,8 @@ into `app/src/main/res/raw/`. `ui/feedback/Feedback.kt` plays them through a
 
 | File | Used for |
 | --- | --- |
-| `sfx_tap` | Any button |
-| `sfx_select` | Chips, tabs, segments |
+| `sfx_tap` | Any button without an icon (with the Jiggicons pack, a button with an icon plays the icon's own sound instead) |
+| `sfx_select` | Chips, tabs, segments (likewise replaced by the icon's sound for chips and tabs with an icon) |
 | `sfx_pop` | A card flips open (identical for every role) |
 | `sfx_lock` | A vote or final guess is locked in |
 | `sfx_alarm` | Clue timer ends |

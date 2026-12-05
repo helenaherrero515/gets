@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val players: List<String> = emptyList(),
@@ -30,11 +31,15 @@ data class HomeUiState(
     val canQuickStart: Boolean
         get() = SetupValidator.validate(players, defaults.copy(imposterCount = imposters)).isEmpty()
 
+    /** Most imposters the remembered crew allows (imposters stay fewer than civilians). */
+    val maxImposters: Int
+        get() = SetupValidator.maxImposters(players.size.coerceAtLeast(SetupValidator.MIN_PLAYERS))
+
     val imposters: Int
-        get() = defaults.imposterCount.coerceIn(1, SetupValidator.maxImposters(players.size.coerceAtLeast(SetupValidator.MIN_PLAYERS)))
+        get() = defaults.imposterCount.coerceIn(1, maxImposters)
 }
 
-class HomeViewModel(words: WordRepository, scores: ScoreRepository, settings: SettingsRepository) : ViewModel() {
+class HomeViewModel(words: WordRepository, scores: ScoreRepository, private val settings: SettingsRepository) : ViewModel() {
     val state: StateFlow<HomeUiState> = combine(
         settings.lastPlayersFlow,
         settings.settings,
@@ -44,6 +49,14 @@ class HomeViewModel(words: WordRepository, scores: ScoreRepository, settings: Se
     ) { players, appSettings, categories, pairs, (board, games) ->
         HomeUiState(players, appSettings.defaultGame, categories, pairs, board.firstOrNull { it.totalPoints > 0 }, games)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    /** Home's stepper: saves the new count as the default, within what the crew allows. */
+    fun changeImposters(delta: Int) {
+        val s = state.value
+        val next = (s.imposters + delta).coerceIn(1, s.maxImposters)
+        if (next == s.imposters) return
+        viewModelScope.launch { settings.update { it.copy(defaultGame = it.defaultGame.copy(imposterCount = next)) } }
+    }
 
     companion object {
         val Factory = viewModelFactory {

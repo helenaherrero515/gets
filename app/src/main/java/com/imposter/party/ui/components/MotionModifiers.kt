@@ -2,6 +2,7 @@ package com.imposter.party.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.InteractionSource
@@ -59,6 +60,31 @@ fun Modifier.enterStagger(index: Int): Modifier = composed {
         val p = progress.value
         alpha = p
         translationY = (1f - p) * 14.dp.toPx()
+    }
+}
+
+/**
+ * Entrance for tiles and folders that arrive as a set (the Word Vault): each one is dealt onto the
+ * table, rising 18dp and settling from 85% with a slight turn that wobbles out, 35ms apart (capped).
+ * [enabled] = false places it at rest, e.g. when coming back to a grid that was already dealt.
+ * Decorative only; it never blocks taps. Off with Reduce motion.
+ */
+fun Modifier.dealIn(index: Int, enabled: Boolean = true): Modifier = composed {
+    if (!enabled || LocalReducedMotion.current) return@composed this
+    val gate = LocalEntranceGate.current
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        gate.awaitOpen()
+        delay(index.coerceIn(0, 10) * 35L)
+        progress.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 420f))
+    }
+    graphicsLayer {
+        val p = progress.value
+        alpha = (p * 1.8f).coerceIn(0f, 1f)
+        val s = 0.85f + 0.15f * p
+        scaleX = s; scaleY = s
+        translationY = (1f - p) * 18.dp.toPx()
+        rotationZ = (1f - p) * if (index % 2 == 0) -4f else 4f
     }
 }
 

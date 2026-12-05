@@ -30,7 +30,7 @@ from others is what protects the game.
 | Screenshots / screen recording / recents thumbnail blocked | `FLAG_SECURE` is required on the card and vote screens (Revision 1). `MainActivity` sets it for the whole app, which covers that (only a debug build made with `-Pimposter.allowScreenshots=true` skips it) |
 | Card hidden when the app goes to background | Card screen observes lifecycle `ON_STOP` and calls `GameEngine.hideCurrentCard` (keeps the player's turn, re-hides the word) |
 | Card hidden before the next player's turn | `GameEngine.hideCard` sets `isRevealed = false` before advancing the index |
-| Civilian and imposter cards look identical from a distance | One `SecretCard` composable for both roles; only the text differs (the imposter card says "Imposter"). No role-dependent size, colour, mascot, animation, sound or haptic |
+| Card size, sound and vibration don't give a role away | One `SecretCard` frame for both roles: same size, flip, sound and haptic. The faces differ by colour (the imposter's is red, [ADR 0006](adr/0006-imposter-card-is-red.md)), so the holder shields the screen; the hand-off says "Only <name> looks." |
 | Reveal state cleared before the next player | Hand-off (Pass the Phone) screen sits between every card; `isRevealed` is reset before the next name is shown |
 | Words never on unrelated screens | Only `ui/cards` (own card, while revealed) and `ui/results` (`Finished` phase) read `assignedWord` / `WordPair` |
 | No secrets in logs | Never log `GameSession`, `PlayerAssignment` or `WordPair`; `GameSession.toString()` is overridden to redact |

@@ -25,8 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -51,16 +53,17 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Soft background shapes in the brand colours: two big blurred blobs plus a few small confetti
- * shapes (ring, triangle, squiggle, dots) that drift slowly. Purely decorative; still with Reduce motion.
+ * Soft background shapes in the brand colours behind a screen that has no hero: three big soft
+ * blobs plus a few small confetti shapes (ring, triangle, squiggle, dots) that drift slowly near
+ * the top. [seed] mirrors the layout so neighbouring screens differ. Purely decorative; drawn
+ * behind the content and still with Reduce motion.
  */
-@Composable
-fun DecorBackground(modifier: Modifier = Modifier, seed: Int = 0) {
+fun Modifier.decorBackground(seed: Int = 0): Modifier = composed {
     val reduced = LocalReducedMotion.current
     // Read only inside the draw lambda, so the drift never recomposes anything.
     val driftState = if (reduced) null else
         rememberInfiniteTransition(label = "decor").animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "drift")
-    Canvas(modifier.fillMaxSize()) {
+    drawBehind {
         val w = size.width
         val a = (driftState?.value ?: 0f) * 2 * PI.toFloat()
         val flip = if (seed % 2 == 0) 1f else -1f
@@ -77,17 +80,17 @@ fun DecorBackground(modifier: Modifier = Modifier, seed: Int = 0) {
     }
 }
 
-private fun DrawScope.confettiRing(c: Offset, r: Float, color: Color) =
+internal fun DrawScope.confettiRing(c: Offset, r: Float, color: Color) =
     drawCircle(color, r, c, style = Stroke(width = r * 0.45f))
 
-private fun DrawScope.confettiTriangle(c: Offset, r: Float, color: Color, angle: Float) = rotate(angle, c) {
+internal fun DrawScope.confettiTriangle(c: Offset, r: Float, color: Color, angle: Float) = rotate(angle, c) {
     val p = Path().apply {
         moveTo(c.x, c.y - r); lineTo(c.x + r, c.y + r * 0.8f); lineTo(c.x - r, c.y + r * 0.8f); close()
     }
     drawPath(p, color)
 }
 
-private fun DrawScope.confettiSquiggle(start: Offset, len: Float, color: Color) {
+internal fun DrawScope.confettiSquiggle(start: Offset, len: Float, color: Color) {
     val p = Path().apply {
         moveTo(start.x, start.y)
         val step = len / 4

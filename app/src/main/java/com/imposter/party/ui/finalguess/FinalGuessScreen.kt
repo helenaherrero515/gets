@@ -1,6 +1,7 @@
 package com.imposter.party.ui.finalguess
 
 import androidx.compose.foundation.layout.Arrangement
+import com.imposter.party.ui.components.decorBackground
 import com.imposter.party.ui.components.PillTextField
 import com.imposter.party.ui.components.fadingEdges
 import com.imposter.party.ui.components.popIn
@@ -56,7 +57,7 @@ fun FinalGuessScreen(game: GameViewModel) {
     val feedback = LocalFeedback.current
     val submit = { if (guess.isNotBlank()) { feedback.lock(); game.submitFinalGuess(guess) } }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
+    Column(Modifier.fillMaxSize().decorBackground(seed = 1).safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 22.dp)) {
         val scroll = rememberScrollState()
         Column(
             Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll),

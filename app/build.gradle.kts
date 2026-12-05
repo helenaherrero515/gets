@@ -60,6 +60,20 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // Icons and their sounds: the licensed Jiggicons pack when tools/build_icons.py has generated it
+    // (git-ignored, never committed), otherwise the app's own icons. See docs/icons.md.
+    sourceSets {
+        getByName("main") {
+            val pack = file("src/iconpack")
+            if (pack.resolve("java").isDirectory) {
+                kotlin.srcDir(pack.resolve("java"))
+                assets.srcDir(pack.resolve("assets"))
+            } else {
+                kotlin.srcDir(file("src/iconpack-fallback/java"))
+            }
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true

@@ -222,5 +222,4 @@ revote, final guess, back-button and background-hide).
 <p align="center">
   <b>GETS</b><br>
   Pass the phone. Give clues. Find the imposter. 🕵️<br>
-  <i>For my friends. I miss you all.</i>
 </p>

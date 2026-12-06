@@ -56,7 +56,8 @@ unsigned APK.
    ```
 
 3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
-   (R8-minified, about 1.8 MB). Rename it to `GETS.apk` for distribution.
+   (R8-minified, about 3.4 MB with the icon pack and meme images). Rename it
+   to `GETS.apk` for distribution.
 4. Check the signature: `apksigner verify --print-certs app-release.apk`.
 
 The v1.0 key was created on 2026-12-05 as `imposter-release.jks` (PKCS12, RSA
@@ -84,16 +85,15 @@ Two git-ignored folders are bundled when they exist:
 - `app/src/iconpack/`: the licensed Jiggicons icons and sounds. Build it with
   `python tools/build_icons.py` before a release, or the APK falls back to the
   app's own icons ([icons.md](icons.md)).
-- `app/src/main/assets/memes/`: your personal meme images. They're other
-  people's photos, so move them out before building an APK for a public
-  download, and keep them only in copies you share privately
-  ([memes.md](memes.md)).
+- `app/src/main/assets/memes/`: the meme images for the "MALI!" cards
+  ([memes.md](memes.md)). The published APK includes them; a build without
+  them shows the captions only.
 
 ## Release checklist
 
 - [ ] All unit and device tests pass
 - [ ] [Offline/device checklist](testing.md#device-and-offline-checklist-manual-before-each-release) done
 - [ ] `versionCode` incremented, `versionName` updated in `app/build.gradle.kts`
-- [ ] Jiggicons pack built; personal meme images out for a public APK
+- [ ] Jiggicons pack built and meme images in place
 - [ ] Release APK signed with the backed-up key
 - [ ] APK installed on a real device and a full game played
